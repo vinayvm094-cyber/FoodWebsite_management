@@ -1,0 +1,386 @@
+@model IEnumerable<NammaVeeduRGCET.Models.Notification>
+@{
+    ViewBag.Title = "Notifications - Namma Veedu RGCET";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container py-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="page-header mb-4">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h2><i class="fas fa-bell me-2"></i>Notifications</h2>
+                        <p class="text-muted">Stay updated with your orders and offers</p>
+                    </div>
+                    <div class="notification-actions">
+                        @if (ViewBag.UnreadCount > 0)
+                        {
+                            <button class="btn btn-outline-primary me-2" onclick="markAllAsRead()">
+                                <i class="fas fa-check-double me-1"></i>Mark All Read
+                            </button>
+                        }
+                        <div class="btn-group" role="group">
+                            <a href="@Url.Action("Index", new { unreadOnly = false })" 
+                               class="btn @(ViewBag.UnreadOnly ? "btn-outline-secondary" : "btn-secondary")">
+                                All
+                            </a>
+                            <a href="@Url.Action("Index", new { unreadOnly = true })" 
+                               class="btn @(ViewBag.UnreadOnly ? "btn-secondary" : "btn-outline-secondary")">
+                                Unread (@ViewBag.UnreadCount)
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrEmpty(ViewBag.ErrorMessage))
+    {
+        <div class="alert alert-danger">
+            <i class="fas fa-exclamation-triangle me-2"></i>@ViewBag.ErrorMessage
+        </div>
+    }
+
+    <div class="row">
+        <div class="col-12">
+            @if (Model != null && Model.Any())
+            {
+                <div class="notifications-list">
+                    @foreach (var notification in Model)
+                    {
+                        <div class="notification-item @(notification.IsRead ? "read" : "unread")" 
+                             data-notification-id="@notification.NotificationId">
+                            <div class="notification-content">
+                                <div class="notification-header">
+                                    <div class="notification-type">
+                                        @if (notification.NotificationType == "Order")
+                                        {
+                                            <i class="fas fa-shopping-cart text-primary"></i>
+                                        }
+                                        else if (notification.NotificationType == "Promotion")
+                                        {
+                                            <i class="fas fa-tag text-success"></i>
+                                        }
+                                        else if (notification.NotificationType == "Referral")
+                                        {
+                                            <i class="fas fa-users text-info"></i>
+                                        }
+                                        else
+                                        {
+                                            <i class="fas fa-info-circle text-secondary"></i>
+                                        }
+                                    </div>
+                                    <div class="notification-meta">
+                                        <h6 class="notification-title">@notification.Title</h6>
+                                        <div class="notification-time">
+                                            <small class="text-muted">
+                                                @notification.CreatedDate.ToString("dd MMM yyyy, hh:mm tt")
+                                            </small>
+                                            @if (notification.Priority == "High" || notification.Priority == "Critical")
+                                            {
+                                                <span class="badge bg-@(notification.Priority == "Critical" ? "danger" : "warning") ms-2">
+                                                    @notification.Priority
+                                                </span>
+                                            }
+                                        </div>
+                                    </div>
+                                    <div class="notification-actions">
+                                        @if (!notification.IsRead)
+                                        {
+                                            <button class="btn btn-sm btn-outline-primary" 
+                                                    onclick="markAsRead(@notification.NotificationId)">
+                                                <i class="fas fa-check"></i>
+                                            </button>
+                                        }
+                                        <button class="btn btn-sm btn-outline-danger" 
+                                                onclick="deleteNotification(@notification.NotificationId)">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="notification-message">
+                                    <p class="mb-0">@notification.Message</p>
+                                </div>
+                            </div>
+                            @if (!notification.IsRead)
+                            {
+                                <div class="unread-indicator"></div>
+                            }
+                        </div>
+                    }
+                </div>
+
+                <!-- Pagination -->
+                @if (ViewBag.HasMorePages)
+                {
+                    <div class="text-center mt-4">
+                        <a href="@Url.Action("Index", new { page = ViewBag.CurrentPage + 1, unreadOnly = ViewBag.UnreadOnly })" 
+                           class="btn btn-outline-primary">
+                            <i class="fas fa-chevron-down me-2"></i>Load More
+                        </a>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="empty-notifications text-center py-5">
+                    <i class="fas fa-bell-slash fa-4x text-muted mb-3"></i>
+                    <h4>@(ViewBag.UnreadOnly ? "No Unread Notifications" : "No Notifications")</h4>
+                    <p class="text-muted">
+                        @if (ViewBag.UnreadOnly)
+                        {
+                            <text>You're all caught up! Check back later for new updates.</text>
+                        }
+                        else
+                        {
+                            <text>We'll notify you about order updates, offers, and more.</text>
+                        }
+                    </p>
+                    @if (ViewBag.UnreadOnly)
+                    {
+                        <a href="@Url.Action("Index", new { unreadOnly = false })" class="btn btn-primary">
+                            <i class="fas fa-list me-2"></i>View All Notifications
+                        </a>
+                    }
+                    else
+                    {
+                        <a href="@Url.Action("Menu", "Home")" class="btn btn-primary">
+                            <i class="fas fa-utensils me-2"></i>Browse Menu
+                        </a>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<style>
+.notification-item {
+    background: white;
+    border: 1px solid #e9ecef;
+    border-radius: 10px;
+    margin-bottom: 15px;
+    padding: 20px;
+    position: relative;
+    transition: all 0.3s ease;
+}
+
+.notification-item:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    transform: translateY(-2px);
+}
+
+.notification-item.unread {
+    border-left: 4px solid #007bff;
+    background: linear-gradient(90deg, #f8f9ff 0%, #ffffff 100%);
+}
+
+.notification-item.read {
+    opacity: 0.8;
+}
+
+.notification-header {
+    display: flex;
+    align-items: flex-start;
+    margin-bottom: 10px;
+}
+
+.notification-type {
+    margin-right: 15px;
+    font-size: 1.2rem;
+    margin-top: 2px;
+}
+
+.notification-meta {
+    flex: 1;
+}
+
+.notification-title {
+    margin-bottom: 5px;
+    font-weight: 600;
+    color: #333;
+}
+
+.notification-time {
+    display: flex;
+    align-items: center;
+}
+
+.notification-actions {
+    display: flex;
+    gap: 5px;
+}
+
+.notification-message {
+    margin-left: 35px;
+    color: #666;
+}
+
+.unread-indicator {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    width: 8px;
+    height: 8px;
+    background: #007bff;
+    border-radius: 50%;
+}
+
+.empty-notifications {
+    background: #f8f9fa;
+    border-radius: 15px;
+    margin: 2rem 0;
+}
+
+.page-header {
+    border-bottom: 2px solid #e9ecef;
+    padding-bottom: 1rem;
+}
+
+.notification-actions .btn {
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.notification-item:hover .notification-actions .btn {
+    opacity: 1;
+}
+
+@@media (max-width: 768px) {
+    .notification-header {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .notification-actions {
+        align-self: flex-end;
+    }
+
+    .notification-message {
+        margin-left: 0;
+        margin-top: 10px;
+    }
+}
+</style>
+
+<script>
+function markAsRead(notificationId) {
+    $.post('@Url.Action("MarkAsRead")', { notificationId: notificationId })
+        .done(function(response) {
+            if (response.success) {
+                var notificationItem = $(`[data-notification-id="${notificationId}"]`);
+                notificationItem.removeClass('unread').addClass('read');
+                notificationItem.find('.unread-indicator').remove();
+                notificationItem.find('.notification-actions .btn-outline-primary').remove();
+                
+                updateUnreadCount(response.unreadCount);
+                showToast('Notification marked as read');
+            } else {
+                showToast(response.message, 'error');
+            }
+        })
+        .fail(function() {
+            showToast('Error marking notification as read', 'error');
+        });
+}
+
+function markAllAsRead() {
+    if (confirm('Mark all notifications as read?')) {
+        $.post('@Url.Action("MarkAllAsRead")')
+            .done(function(response) {
+                if (response.success) {
+                    $('.notification-item.unread').removeClass('unread').addClass('read');
+                    $('.unread-indicator').remove();
+                    $('.notification-actions .btn-outline-primary').remove();
+                    
+                    updateUnreadCount(0);
+                    showToast('All notifications marked as read');
+                    
+                    // Update page elements
+                    $('.notification-actions').html(`
+                        <div class="btn-group" role="group">
+                            <a href="@Url.Action("Index", new { unreadOnly = false })" class="btn btn-secondary">All</a>
+                            <a href="@Url.Action("Index", new { unreadOnly = true })" class="btn btn-outline-secondary">Unread (0)</a>
+                        </div>
+                    `);
+                } else {
+                    showToast(response.message, 'error');
+                }
+            })
+            .fail(function() {
+                showToast('Error marking notifications as read', 'error');
+            });
+    }
+}
+
+function deleteNotification(notificationId) {
+    if (confirm('Delete this notification?')) {
+        $.post('@Url.Action("DeleteNotification")', { notificationId: notificationId })
+            .done(function(response) {
+                if (response.success) {
+                    $(`[data-notification-id="${notificationId}"]`).fadeOut(300, function() {
+                        $(this).remove();
+                        
+                        // Check if no notifications left
+                        if ($('.notification-item').length === 0) {
+                            location.reload();
+                        }
+                    });
+                    
+                    updateUnreadCount(response.unreadCount);
+                    showToast('Notification deleted');
+                } else {
+                    showToast(response.message, 'error');
+                }
+            })
+            .fail(function() {
+                showToast('Error deleting notification', 'error');
+            });
+    }
+}
+
+function updateUnreadCount(count) {
+    // Update unread count in navigation if exists
+    $('#notificationCount').text(count);
+    if (count > 0) {
+        $('#notificationBadge').show().text(count);
+    } else {
+        $('#notificationBadge').hide();
+    }
+}
+
+function showToast(message, type = 'success') {
+    var bgClass = type === 'error' ? 'bg-danger' : 'bg-success';
+    var toast = $(`<div class="toast-notification ${bgClass}">${message}</div>`);
+    $('body').append(toast);
+    toast.fadeIn().delay(3000).fadeOut(function() {
+        $(this).remove();
+    });
+}
+
+// Auto-refresh unread count every 30 seconds
+setInterval(function() {
+    $.get('@Url.Action("GetUnreadCount")')
+        .done(function(response) {
+            if (response.success) {
+                updateUnreadCount(response.count);
+            }
+        });
+}, 30000);
+</script>
+
+<style>
+.toast-notification {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    color: white;
+    padding: 12px 20px;
+    border-radius: 5px;
+    z-index: 9999;
+    display: none;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+</style>

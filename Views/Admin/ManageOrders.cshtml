@@ -1,0 +1,285 @@
+@model IEnumerable<NammaVeeduRGCET.Models.Order>
+@{
+    ViewBag.Title = "Manage Orders";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container-fluid py-4">
+    @Html.AntiForgeryToken()
+
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0">Manage Orders</h1>
+            <p class="text-muted">Monitor and update order status</p>
+        </div>
+        <div>
+            <button class="btn btn-outline-primary" onclick="refreshOrders()">
+                <i class="fas fa-sync-alt me-2"></i>Refresh
+            </button>
+        </div>
+    </div>
+
+    <!-- Order Filters -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="row align-items-center">
+                <div class="col-md-3">
+                    <label for="statusFilter" class="form-label">Filter by Status:</label>
+                    <select class="form-select" id="statusFilter" onchange="filterOrders()">
+                        <option value="">All Orders</option>
+                        <option value="Pending" @(ViewBag.SelectedStatus == "Pending" ? "selected" : "")>Pending</option>
+                        <option value="Confirmed" @(ViewBag.SelectedStatus == "Confirmed" ? "selected" : "")>Confirmed</option>
+                        <option value="Preparing" @(ViewBag.SelectedStatus == "Preparing" ? "selected" : "")>Preparing</option>
+                        <option value="Ready" @(ViewBag.SelectedStatus == "Ready" ? "selected" : "")>Ready</option>
+                        <option value="Delivered" @(ViewBag.SelectedStatus == "Delivered" ? "selected" : "")>Delivered</option>
+                        <option value="Cancelled" @(ViewBag.SelectedStatus == "Cancelled" ? "selected" : "")>Cancelled</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="dateFilter" class="form-label">Filter by Date:</label>
+                    <select class="form-select" id="dateFilter" onchange="filterOrders()">
+                        <option value="">All Time</option>
+                        <option value="today">Today</option>
+                        <option value="week">This Week</option>
+                        <option value="month">This Month</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label for="searchOrder" class="form-label">Search Orders:</label>
+                    <input type="text" class="form-control" id="searchOrder" placeholder="Search by order number or customer..." onkeyup="searchOrders()">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">&nbsp;</label>
+                    <button class="btn btn-outline-secondary w-100" onclick="clearFilters()">
+                        <i class="fas fa-times me-1"></i>Clear
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Orders Table -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">Orders (@ViewBag.TotalOrders total)</h5>
+        </div>
+        <div class="card-body p-0">
+            @if (Model.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Order #</th>
+                                <th>Customer</th>
+                                <th>Date & Time</th>
+                                <th>Items</th>
+                                <th>Total</th>
+                                <th>Payment</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var order in Model)
+                            {
+                                <tr class="order-row"
+                                    data-status="@order.OrderStatus.ToLower()"
+                                    data-date="@order.OrderDate.ToString("yyyy-MM-dd")"
+                                    data-search="@(order.OrderNumber.ToLower() + " " + order.CustomerName.ToLower())">
+                                    <td>
+                                        <strong class="text-primary">@order.OrderNumber</strong>
+                                    </td>
+                                    <td>
+                                        <div>
+                                            <strong>@order.CustomerName</strong>
+                                            <br>
+                                            <small class="text-muted">@order.CustomerPhone</small>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div>
+                                            @order.OrderDate.ToString("MMM dd, yyyy")
+                                            <br>
+                                            <small class="text-muted">@order.OrderDate.ToString("hh:mm tt")</small>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-info">@order.ItemsCount items</span>
+                                    </td>
+                                    <td>
+                                        <strong class="text-success">&#8377;@order.FinalAmount</strong>
+                                        <br>
+                                        <small class="text-muted">@order.PaymentMethod</small>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-@(order.PaymentStatus == "Paid" ? "success" : order.PaymentStatus == "Failed" ? "danger" : "warning")">
+                                            @order.PaymentStatus
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="dropdown">
+                                            <button class="btn btn-sm order-status status-@order.OrderStatus.ToLower() dropdown-toggle"
+                                                    type="button" data-bs-toggle="dropdown">
+                                                @order.StatusDisplay
+                                            </button>
+                                            <ul class="dropdown-menu">
+                                                @if (order.OrderStatus == "Pending")
+                                                {
+                                                    <li><a class="dropdown-item" href="#" onclick="updateOrderStatus(@order.OrderId, 'Confirmed')">Confirm Order</a></li>
+                                                    <li><a class="dropdown-item text-danger" href="#" onclick="updateOrderStatus(@order.OrderId, 'Cancelled')">Cancel Order</a></li>
+                                                }
+                                                @if (order.OrderStatus == "Confirmed")
+                                                {
+                                                    <li><a class="dropdown-item" href="#" onclick="updateOrderStatus(@order.OrderId, 'Preparing')">Start Preparing</a></li>
+                                                }
+                                                @if (order.OrderStatus == "Preparing")
+                                                {
+                                                    <li><a class="dropdown-item" href="#" onclick="updateOrderStatus(@order.OrderId, 'Ready')">Mark Ready</a></li>
+                                                }
+                                                @if (order.OrderStatus == "Ready")
+                                                {
+                                                    <li><a class="dropdown-item" href="#" onclick="updateOrderStatus(@order.OrderId, 'Delivered')">Mark Delivered</a></li>
+                                                }
+                                            </ul>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            @Html.ActionLink("View", "OrderDetails", "Admin", new { id = order.OrderId }, new { @class = "btn btn-sm btn-outline-primary" })
+                                            @if (order.EstimatedDeliveryTime.HasValue && order.OrderStatus != "Delivered" && order.OrderStatus != "Cancelled")
+                                            {
+                                                <button class="btn btn-sm btn-outline-info" title="Estimated: @order.EstimatedDeliveryTime.Value.ToString("hh:mm tt")">
+                                                    <i class="fas fa-clock"></i>
+                                                </button>
+                                            }
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                if (ViewBag.TotalPages > 1)
+                {
+                    <div class="card-footer">
+                        <nav aria-label="Orders pagination">
+                            <ul class="pagination justify-content-center mb-0">
+                                @if (ViewBag.CurrentPage > 1)
+                                {
+                                    <li class="page-item">
+                                        @Html.ActionLink("Previous", "ManageOrders", "Admin", new { page = ViewBag.CurrentPage - 1, status = ViewBag.SelectedStatus }, new { @class = "page-link" })
+                                    </li>
+                                }
+
+                                @for (int i = Math.Max(1, ViewBag.CurrentPage - 2); i <= Math.Min(ViewBag.TotalPages, ViewBag.CurrentPage + 2); i++)
+                                {
+                                    <li class="page-item @(i == ViewBag.CurrentPage ? "active" : "")">
+                                        @Html.ActionLink(i.ToString(), "ManageOrders", "Admin", new { page = i, status = ViewBag.SelectedStatus }, new { @class = "page-link" })
+                                    </li>
+                                }
+
+                                if (ViewBag.CurrentPage < ViewBag.TotalPages)
+                                {
+                                <li class="page-item">
+                                    @Html.ActionLink("Next", "ManageOrders", "Admin", new { page = ViewBag.CurrentPage + 1, status = ViewBag.SelectedStatus }, new { @class = "page-link" })
+                                </li>
+                                }
+                            </ul>
+                        </nav>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="text-center py-5">
+                    <i class="fas fa-shopping-bag fa-4x text-muted mb-4"></i>
+                    <h4 class="text-muted">No orders found</h4>
+                    <p class="text-muted">Orders will appear here as customers place them.</p>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        function filterOrders() {
+            const statusFilter = document.getElementById('statusFilter').value;
+            const dateFilter = document.getElementById('dateFilter').value;
+
+            let url = '@Url.Action("ManageOrders", "Admin")';
+            let params = [];
+            if (statusFilter) params.push('status=' + statusFilter);
+            if (dateFilter) params.push('date=' + dateFilter);
+            if (params.length > 0) {
+                url += '?' + params.join('&');
+            }
+            window.location.href = url;
+        }
+
+        function searchOrders() {
+            const searchTerm = document.getElementById('searchOrder').value.toLowerCase();
+            const rows = document.querySelectorAll('.order-row');
+            rows.forEach(row => {
+                const searchData = row.dataset.search;
+                row.style.display = searchData.includes(searchTerm) ? '' : 'none';
+            });
+        }
+
+        function clearFilters() {
+            window.location.href = '@Url.Action("ManageOrders", "Admin")';
+        }
+
+        function updateOrderStatus(orderId, status) {
+            if (confirm(`Are you sure you want to update this order status to "${status}"?`)) {
+                try {
+                    const statusButton = document.querySelector(`[onclick*="updateOrderStatus(${orderId}"]`);
+                    if (statusButton) {
+                        statusButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Updating...';
+                        statusButton.disabled = true;
+                    }
+
+                    const form = document.createElement('form');
+                    form.method = 'POST';
+                    form.action = '@Url.Action("UpdateOrderStatus", "Admin")';
+
+                    form.appendChild(newInput("orderId", orderId));
+                    form.appendChild(newInput("status", status));
+                    form.appendChild(newInput("__RequestVerificationToken", document.querySelector('input[name="__RequestVerificationToken"]').value));
+
+                    document.body.appendChild(form);
+                    form.submit();
+                } catch (err) {
+                    alert('An error occurred while updating the order.');
+                    const statusButton = document.querySelector(`[onclick*="updateOrderStatus(${orderId}"]`);
+                    if (statusButton) {
+                        statusButton.innerHTML = status;
+                        statusButton.disabled = false;
+                    }
+                }
+            }
+
+            function newInput(name, value) {
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = name;
+                input.value = value;
+                return input;
+            }
+        }
+
+        function refreshOrders() {
+            location.reload();
+        }
+
+        setInterval(function () {
+            if (document.getElementById('statusFilter').value === 'Pending' || document.getElementById('statusFilter').value === '') {
+                // refreshOrders(); // Optional: enable live refresh
+            }
+        }, 30000);
+    </script>
+}

@@ -1,0 +1,231 @@
+@{
+    ViewBag.Title = "Track Your Order - Namma Veedu RGCET";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6 col-md-8">
+            <div class="text-center mb-4">
+                <i class="fas fa-map-marker-alt fa-4x text-primary mb-3"></i>
+                <h2>Track Your Order</h2>
+                <p class="text-muted">Enter your order details to track your delicious meal</p>
+            </div>
+
+            <div class="card shadow">
+                <div class="card-body p-4">
+                    @using (Html.BeginForm("TrackOrder", "OrderTracking", FormMethod.Post, new { @class = "needs-validation", novalidate = "novalidate" }))
+                    {
+                        <div class="mb-4">
+                            <label for="orderId" class="form-label">
+                                <i class="fas fa-receipt me-2"></i>Order ID
+                            </label>
+                            <input type="number" class="form-control form-control-lg" id="orderId" name="orderId" 
+                                   placeholder="Enter your order ID (e.g., 12345)" required>
+                            <div class="invalid-feedback">
+                                Please provide a valid order ID.
+                            </div>
+                            <small class="text-muted">You can find your order ID in the confirmation email or SMS</small>
+                        </div>
+
+                        if (ViewBag.IsUserLoggedIn != true)
+                        {
+                            <div class="mb-4">
+                                <label for="phone" class="form-label">
+                                    <i class="fas fa-phone me-2"></i>Phone Number
+                                </label>
+                                <input type="tel" class="form-control form-control-lg" id="phone" name="phone" 
+                                       placeholder="Enter your registered phone number" required>
+                                <div class="invalid-feedback">
+                                    Please provide your registered phone number.
+                                </div>
+                                <small class="text-muted">Enter the phone number used while placing the order</small>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle me-2"></i>
+                                Since you're logged in, we'll automatically verify your order ownership.
+                            </div>
+                        }
+                        
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-search me-2"></i>Track My Order
+                            </button>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Quick Access for Recent Orders -->
+            @if (ViewBag.IsUserLoggedIn == true)
+            {
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <h6 class="mb-0"><i class="fas fa-clock me-2"></i>Recent Orders</h6>
+                    </div>
+                    <div class="card-body">
+                        <div id="recentOrders">
+                            <div class="text-center">
+                                <div class="spinner-border spinner-border-sm text-primary" role="status">
+                                    <span class="visually-hidden">Loading...</span>
+                                </div>
+                                <span class="ms-2">Loading recent orders...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            <!-- Help Section -->
+            <div class="card mt-4">
+                <div class="card-body text-center">
+                    <h6><i class="fas fa-question-circle me-2"></i>Need Help?</h6>
+                    <p class="text-muted mb-3">Can't find your order ID or having trouble tracking?</p>
+                    <div class="row g-2">
+                        <div class="col-md-6">
+                            <a href="tel:+919876543210" class="btn btn-outline-primary w-100">
+                                <i class="fas fa-phone me-2"></i>Call Support
+                            </a>
+                        </div>
+                        <div class="col-md-6">
+                            <a href="@Url.Action("Contact", "Home")" class="btn btn-outline-primary w-100">
+                                <i class="fas fa-envelope me-2"></i>Email Us
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Features -->
+            <div class="row mt-4">
+                <div class="col-md-4 text-center mb-3">
+                    <i class="fas fa-clock fa-2x text-primary mb-2"></i>
+                    <h6>Real-time Updates</h6>
+                    <small class="text-muted">Get live status updates</small>
+                </div>
+                <div class="col-md-4 text-center mb-3">
+                    <i class="fas fa-map-marker-alt fa-2x text-success mb-2"></i>
+                    <h6>Location Tracking</h6>
+                    <small class="text-muted">Know where your order is</small>
+                </div>
+                <div class="col-md-4 text-center mb-3">
+                    <i class="fas fa-bell fa-2x text-warning mb-2"></i>
+                    <h6>Notifications</h6>
+                    <small class="text-muted">Get notified of updates</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.card {
+    border: none;
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+    transition: all 0.3s ease;
+}
+
+.card:hover {
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+    transform: translateY(-2px);
+}
+
+.form-control-lg {
+    border-radius: 10px;
+    border: 2px solid #e9ecef;
+    transition: all 0.3s ease;
+}
+
+.form-control-lg:focus {
+    border-color: #007bff;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+
+.btn-lg {
+    border-radius: 10px;
+    padding: 12px 24px;
+}
+
+.recent-order-item {
+    border: 1px solid #e9ecef;
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.recent-order-item:hover {
+    border-color: #007bff;
+    background-color: #f8f9fa;
+}
+
+.status-badge {
+    font-size: 0.75rem;
+    padding: 4px 8px;
+    border-radius: 12px;
+}
+</style>
+
+<script>
+// Form validation
+(function() {
+    'use strict';
+    window.addEventListener('load', function() {
+        var forms = document.getElementsByClassName('needs-validation');
+        var validation = Array.prototype.filter.call(forms, function(form) {
+            form.addEventListener('submit', function(event) {
+                if (form.checkValidity() === false) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+                form.classList.add('was-validated');
+            }, false);
+        });
+    }, false);
+})();
+
+// Load recent orders for logged-in users
+@if (ViewBag.IsUserLoggedIn == true)
+{
+    <text>
+    $(document).ready(function() {
+        loadRecentOrders();
+    });
+
+    function loadRecentOrders() {
+        $.get('@Url.Action("MyOrders", "Customer")')
+            .done(function(data) {
+                // This would need to be implemented to return JSON data
+                // For now, show a placeholder
+                $('#recentOrders').html(`
+                    <p class="text-muted text-center">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Go to <a href="@Url.Action("MyOrders", "Customer")">My Orders</a> to see your recent orders
+                    </p>
+                `);
+            })
+            .fail(function() {
+                $('#recentOrders').html(`
+                    <p class="text-muted text-center">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        Unable to load recent orders
+                    </p>
+                `);
+            });
+    }
+
+    function trackRecentOrder(orderId) {
+        window.location.href = '@Url.Action("Track", "OrderTracking")' + '?orderId=' + orderId;
+    }
+    </text>
+}
+
+// Auto-focus on order ID input
+$(document).ready(function() {
+    $('#orderId').focus();
+});
+</script>

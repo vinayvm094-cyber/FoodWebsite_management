@@ -1,0 +1,329 @@
+@{
+    ViewBag.Title = "Admin Dashboard";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container-fluid py-4">
+    <!-- Welcome Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="dashboard-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h2 class="mb-2">Welcome to Admin Dashboard</h2>
+                        <p class="mb-0 opacity-75">Manage your food delivery business efficiently</p>
+                    </div>
+                    <div class="text-end">
+                        <i class="fas fa-tachometer-alt fa-3x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card stats-card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h3 class="mb-1">@ViewBag.Stats.TotalOrders</h3>
+                            <p class="mb-0">Total Orders</p>
+                            <small class="opacity-75">Today: @ViewBag.Stats.TodayOrders</small>
+                        </div>
+                        <i class="fas fa-shopping-bag fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card stats-card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h3 class="mb-1">&#8377;@ViewBag.Stats.TotalRevenue.ToString("F0")</h3>
+                            <p class="mb-0">Total Revenue</p>
+                            <small class="opacity-75">Today: &#8377;@ViewBag.Stats.TodayRevenue.ToString("F0")</small>
+                        </div>
+                        <i class="fas fa-rupee-sign fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card stats-card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h3 class="mb-1">@ViewBag.TotalCustomers</h3>
+                            <p class="mb-0">Total Customers</p>
+                            <small class="opacity-75">Active: @ViewBag.ActiveCustomers</small>
+                        </div>
+                        <i class="fas fa-users fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card stats-card bg-warning text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h3 class="mb-1">@ViewBag.Stats.PendingOrders</h3>
+                            <p class="mb-0">Pending Orders</p>
+                            <small class="opacity-75">Need attention</small>
+                        </div>
+                        <i class="fas fa-clock fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Stats Row -->
+    <div class="row mb-4">
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-utensils fa-2x text-primary mb-2"></i>
+                    <h4 class="text-primary">@ViewBag.TotalFoodItems</h4>
+                    <p class="text-muted mb-0">Food Items</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-tags fa-2x text-success mb-2"></i>
+                    <h4 class="text-success">@ViewBag.TotalCategories</h4>
+                    <p class="text-muted mb-0">Categories</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-check-circle fa-2x text-info mb-2"></i>
+                    <h4 class="text-info">@ViewBag.Stats.CompletedOrders</h4>
+                    <p class="text-muted mb-0">Completed Orders</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-times-circle fa-2x text-danger mb-2"></i>
+                    <h4 class="text-danger">@ViewBag.Stats.CancelledOrders</h4>
+                    <p class="text-muted mb-0">Cancelled Orders</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Recent Orders -->
+        <div class="col-lg-8 mb-4">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fas fa-list me-2"></i>Recent Orders</h5>
+                    @Html.ActionLink("View All", "ManageOrders", "Admin", null, new { @class = "btn btn-sm btn-outline-primary" })
+                </div>
+                <div class="card-body">
+                    @if (ViewBag.RecentOrders != null && ((IEnumerable<NammaVeeduRGCET.Models.Order>)ViewBag.RecentOrders).Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Order #</th>
+                                        <th>Customer</th>
+                                        <th>Date</th>
+                                        <th>Status</th>
+                                        <th>Total</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var order in (IEnumerable<NammaVeeduRGCET.Models.Order>)ViewBag.RecentOrders)
+                                    {
+                                        <tr>
+                                            <td><strong>@order.OrderNumber</strong></td>
+                                            <td>@order.CustomerName</td>
+                                            <td>@order.OrderDate.ToString("MMM dd, hh:mm tt")</td>
+                                            <td>
+                                                <span class="order-status status-@order.OrderStatus.ToLower()">
+                                                    @order.StatusDisplay
+                                                </span>
+                                            </td>
+                                            <td><strong>&#8377;@order.FinalAmount</strong></td>
+                                            <td>
+                                                @Html.ActionLink("View", "OrderDetails", "Admin", new { id = order.OrderId }, new { @class = "btn btn-sm btn-outline-primary" })
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center py-4">
+                            <i class="fas fa-shopping-bag fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">No recent orders</h5>
+                            <p class="text-muted">Orders will appear here as customers place them.</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions & Alerts -->
+        <div class="col-lg-4">
+            <!-- Quick Actions -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-bolt me-2"></i>Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        @Html.ActionLink("Manage Orders", "ManageOrders", "Admin", null, new { @class = "btn btn-primary" })
+                        @Html.ActionLink("Add Food Item", "CreateFoodItem", "Admin", null, new { @class = "btn btn-outline-primary" })
+                        @Html.ActionLink("View Customers", "ManageCustomers", "Admin", null, new { @class = "btn btn-outline-secondary" })
+                        @Html.ActionLink("Sales Reports", "SalesReports", "Admin", null, new { @class = "btn btn-outline-info" })
+                        @Html.ActionLink("Stock Management", "StockManagement", "Admin", null, new { @class = "btn btn-outline-warning" })
+                        @Html.ActionLink("🎟️ Manage Coupons", "ManageCoupons", "Admin", null, new { @class = "btn btn-outline-success" })
+                        <button class="btn btn-outline-success" onclick="createTestCoupons()">
+                            <i class="fas fa-plus me-1"></i>Create Test Coupons
+                        </button>
+                        @Html.ActionLink("🗄️ Database Data", "ViewDatabaseData", "Admin", null, new { @class = "btn btn-outline-info" })
+                        @Html.ActionLink("🖼️ Image Status", "ViewImageStatus", "Admin", null, new { @class = "btn btn-outline-warning" })
+                        @Html.ActionLink("🔍 Test Your Database", "TestExistingDatabase", "Home", null, new { @class = "btn btn-outline-primary" })
+                        @Html.ActionLink("📊 Activity Logs", "Index", "AdminActivityLog", null, new { @class = "btn btn-outline-dark" })
+                        @Html.ActionLink("🎨 Theme Settings", "Index", "ThemeCustomizer", null, new { @class = "btn btn-outline-purple" })
+                    </div>
+                </div>
+            </div>
+
+            <!-- Low Stock Alert -->
+            @if (ViewBag.LowStockItems != null && ((IEnumerable<NammaVeeduRGCET.Models.FoodItem>)ViewBag.LowStockItems).Any())
+            {
+                <div class="card mb-4">
+                    <div class="card-header bg-warning text-dark">
+                        <h5 class="mb-0"><i class="fas fa-exclamation-triangle me-2"></i>Low Stock Alert</h5>
+                    </div>
+                    <div class="card-body">
+                        @foreach (var item in ((IEnumerable<NammaVeeduRGCET.Models.FoodItem>)ViewBag.LowStockItems).Take(5))
+                        {
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <div>
+                                    <h6 class="mb-0">@item.FoodName</h6>
+                                    <small class="text-muted">Stock: @item.StockQuantity</small>
+                                </div>
+                                <span class="badge bg-warning">Low</span>
+                            </div>
+                        }
+                        <div class="text-center mt-3">
+                            @Html.ActionLink("Manage Stock", "StockManagement", "Admin", null, new { @class = "btn btn-sm btn-warning" })
+                        </div>
+                    </div>
+                </div>
+            }
+
+            <!-- System Status -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-server me-2"></i>System Status</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span>Database</span>
+                        <span class="badge bg-success">Online</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span>Payment Gateway</span>
+                        <span class="badge bg-success">Active</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span>Email Service</span>
+                        <span class="badge bg-success">Working</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span>Last Backup</span>
+                        <small class="text-muted">2 hours ago</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Revenue Chart Section -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-chart-line me-2"></i>Revenue Overview</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-3">
+                            <h4 class="text-primary">&#8377;@ViewBag.Stats.TodayRevenue.ToString("F0")</h4>
+                            <p class="text-muted">Today</p>
+                        </div>
+                        <div class="col-md-3">
+                            <h4 class="text-success">&#8377;@ViewBag.Stats.ThisMonthRevenue.ToString("F0")</h4>
+                            <p class="text-muted">This Month</p>
+                        </div>
+                        <div class="col-md-3">
+                            <h4 class="text-info">&#8377;@ViewBag.Stats.TotalRevenue.ToString("F0")</h4>
+                            <p class="text-muted">Total Revenue</p>
+                        </div>
+                        <div class="col-md-3">
+                            <h4 class="text-warning">@ViewBag.Stats.ThisMonthOrders</h4>
+                            <p class="text-muted">Orders This Month</p>
+                        </div>
+                    </div>
+                    <div class="text-center mt-3">
+                        <p class="text-muted">Detailed analytics and charts will be available in the full version.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        setInterval(function () {
+            // location.reload(); // Uncomment for live refresh
+        }, 30000);
+
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl);
+        });
+
+        // Create test coupons
+        function createTestCoupons() {
+            if (confirm('This will create test coupons for your website. Continue?')) {
+                $.ajax({
+                    url: '@Url.Action("CreateTestCoupons", "Admin")',
+                    type: 'POST',
+                    data: {
+                        __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+                    },
+                    success: function(response) {
+                        if (response.success) {
+                            alert('Success! Created coupons: ' + response.coupons.join(', '));
+                        } else {
+                            alert('Error: ' + response.message);
+                        }
+                    },
+                    error: function() {
+                        alert('Error creating test coupons.');
+                    }
+                });
+            }
+        }
+    </script>
+}

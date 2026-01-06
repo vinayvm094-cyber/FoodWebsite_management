@@ -1,0 +1,272 @@
+@model IEnumerable<NammaVeeduRGCET.Models.FoodItem>
+@using NammaVeeduRGCET.Models
+@{
+    ViewBag.Title = "Menu";
+}
+
+@Html.AntiForgeryToken()
+
+<div class="container py-5">
+    <!-- Page Header -->
+    <div class="text-center mb-5">
+        <h1 class="section-title">Our Menu</h1>
+        <p class="lead text-muted">Discover our delicious selection of food items</p>
+    </div>
+
+    <!-- Filters Section -->
+    <div class="row mb-4">
+        <div class="col-lg-3">
+            <div class="category-filter">
+                <h5><i class="fas fa-filter me-2"></i>Filter by Category</h5>
+                <div class="list-group list-group-flush">
+                    @Html.ActionLink("All Items", "Menu", "Home", null, new { @class = ViewBag.SelectedCategoryId == null ? "list-group-item list-group-item-action active" : "list-group-item list-group-item-action" })
+                    @foreach (var category in (IEnumerable<Category>)ViewBag.Categories)
+                    {
+                        @Html.ActionLink(category.CategoryName, "Menu", "Home", new { categoryId = category.CategoryId }, new { @class = ViewBag.SelectedCategoryId != null && (int)ViewBag.SelectedCategoryId == category.CategoryId ? "list-group-item list-group-item-action active" : "list-group-item list-group-item-action" })
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-9">
+            <!-- Search and Sort -->
+            <div class="row mb-4">
+                <div class="col-md-8">
+                    @using (Html.BeginForm("Menu", "Home", FormMethod.Get, new { @class = "d-flex" }))
+                    {
+                        <input type="text" name="search" class="form-control search-box me-2" placeholder="Search for food items..." value="@ViewBag.SearchTerm">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    }
+                </div>
+                <div class="col-md-4">
+                    <select class="form-select" id="sortSelect" onchange="sortItems()">
+                        <option value="">Sort by...</option>
+                        <option value="name">Name (A-Z)</option>
+                        <option value="price-low">Price (Low to High)</option>
+                        <option value="price-high">Price (High to Low)</option>
+                        <option value="discount">Discount</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Results Info -->
+            @if (!string.IsNullOrEmpty(ViewBag.SearchTerm))
+            {
+                <div class="alert alert-info">
+                    <i class="fas fa-search me-2"></i>
+                    Showing results for "<strong>@ViewBag.SearchTerm</strong>" - @Model.Count() items found
+                    @Html.ActionLink("Clear Search", "Menu", "Home", null, new { @class = "btn btn-sm btn-outline-primary ms-2" })
+                </div>
+            }
+
+            <!-- Food Items Grid -->
+            <div class="row" id="foodItemsContainer">
+                @if (Model.Any())
+                {
+                    foreach (var item in Model)
+                    {
+                        <div class="col-lg-4 col-md-6 mb-4 food-item"
+                             data-name="@item.FoodName.ToLower()"
+                             data-price="@item.DiscountedPrice"
+                             data-discount="@item.DiscountPercentage">
+                            <div class="card food-card h-100">
+                                @if (item.DiscountPercentage > 0)
+                                {
+                                    <div class="discount-badge">@item.DiscountPercentage% OFF</div>
+                                }
+                                @if (!item.IsInStock)
+                                {
+                                    <div class="position-absolute top-0 start-0 bg-danger text-white px-2 py-1 m-2 rounded">
+                                        Out of Stock
+                                    </div>
+                                }
+                                <img src="@(string.IsNullOrEmpty(item.FoodImage) ? Url.Content("~/Images/no-image.png") :
+                                          item.FoodImage.StartsWith("http") ? item.FoodImage :
+                                          Url.Content("~/Images/FoodItems/" + item.FoodImage))"
+                                     alt="@item.FoodName"
+                                     class="card-img-top food-image"
+                                     loading="lazy"
+                                     onload="this.classList.remove('loading')"
+                                     onerror="handleImageError(this)">
+                                <div class="card-body d-flex flex-column">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <h5 class="card-title">@item.FoodName</h5>
+                                        <div class="text-end">
+                                            @if (item.IsVegetarian)
+                                            {
+                                                <span class="badge bg-success mb-1">Veg</span>
+                                            }
+                                            @if (item.IsSpicy)
+                                            {
+                                                <span class="badge bg-warning mb-1">Spicy</span>
+                                            }
+                                        </div>
+                                    </div>
+                                    <p class="card-text text-muted flex-grow-1">@item.Description</p>
+                                    <div class="mt-auto">
+                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                            <div class="price-range">
+                                                @if (item.DiscountPercentage > 0)
+                                                {
+                                                    <span class="text-decoration-line-through text-muted">@Html.Raw("&#8377;")@item.Price</span>
+                                                    <span class="fw-bold text-success">@Html.Raw("&#8377;")@item.DiscountedPrice</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="fw-bold">@Html.Raw("&#8377;")@item.Price</span>
+                                                }
+                                            </div>
+                                            <small class="text-muted">
+                                                <i class="fas fa-clock me-1"></i>@item.PreparationTime min
+                                            </small>
+                                        </div>
+                                        <div class="d-flex gap-2">
+                                            @Html.ActionLink("View Details", "FoodDetails", "Home", new { id = item.FoodItemId }, new { @class = "btn btn-outline-primary btn-sm flex-fill" })
+                                            @if (ViewBag.IsCustomer == true && item.IsInStock)
+                                            {
+                                                <button class="btn btn-primary btn-sm flex-fill" onclick="addToCart(@item.FoodItemId)">
+                                                    <i class="fas fa-cart-plus me-1"></i>Add to Cart
+                                                </button>
+                                            }
+                                            else if (!item.IsInStock)
+                                            {
+                                                <button class="btn btn-secondary btn-sm flex-fill" disabled>
+                                                    Out of Stock
+                                                </button>
+                                            }
+                                            else
+                                            {
+                                                @Html.ActionLink("Login to Order", "Login", "Account", new { returnUrl = Url.Action("Menu", "Home") }, new { @class = "btn btn-primary btn-sm flex-fill" })
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="col-12">
+                        <div class="text-center py-5">
+                            <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                            <h4 class="text-muted">No items found</h4>
+                            <p class="text-muted">Try adjusting your search or filter criteria</p>
+                            @Html.ActionLink("View All Items", "Menu", "Home", null, new { @class = "btn btn-primary" })
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        function sortItems() {
+            const sortValue = document.getElementById('sortSelect').value;
+            const container = document.getElementById('foodItemsContainer');
+            const items = Array.from(container.getElementsByClassName('food-item'));
+
+            items.sort((a, b) => {
+                switch(sortValue) {
+                    case 'name':
+                        return a.dataset.name.localeCompare(b.dataset.name);
+                    case 'price-low':
+                        return parseFloat(a.dataset.price) - parseFloat(b.dataset.price);
+                    case 'price-high':
+                        return parseFloat(b.dataset.price) - parseFloat(a.dataset.price);
+                    case 'discount':
+                        return parseFloat(b.dataset.discount) - parseFloat(a.dataset.discount);
+                    default:
+                        return 0;
+                }
+            });
+
+            items.forEach(item => container.appendChild(item));
+        }
+
+        function addToCart(foodItemId) {
+            event.target.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Adding...';
+            event.target.disabled = true;
+
+            $.ajax({
+                url: '@Url.Action("AddToCart", "Customer")',
+                type: 'POST',
+                data: {
+                    foodItemId: foodItemId,
+                    quantity: 1,
+                    __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+                },
+                success: function(response) {
+                    if (response.success) {
+                        updateCartCount(1);
+                        showAlert('success', 'Item added to cart successfully!');
+                        event.target.innerHTML = '<i class="fas fa-cart-plus me-1"></i>Add to Cart';
+                        event.target.disabled = false;
+                    } else {
+                        showAlert('danger', response.message || 'Failed to add item to cart');
+                        event.target.innerHTML = '<i class="fas fa-cart-plus me-1"></i>Add to Cart';
+                        event.target.disabled = false;
+                    }
+                },
+                error: function() {
+                    showAlert('danger', 'An error occurred. Please try again.');
+                    event.target.innerHTML = '<i class="fas fa-cart-plus me-1"></i>Add to Cart';
+                    event.target.disabled = false;
+                }
+            });
+        }
+
+        function updateCartCount(change) {
+            const cartBadge = document.querySelector('.navbar .badge');
+            if (cartBadge) {
+                const currentCount = parseInt(cartBadge.textContent) || 0;
+                const newCount = Math.max(0, currentCount + change);
+                cartBadge.textContent = newCount;
+                cartBadge.style.display = newCount === 0 ? 'none' : 'inline';
+            }
+        }
+
+        function showAlert(type, message) {
+            const alertHtml = `
+                <div class="alert alert-${type} alert-dismissible fade show alert-custom" role="alert">
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'} me-2"></i>
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            `;
+            $('main').prepend(alertHtml);
+            setTimeout(() => $('.alert').fadeOut(), 3000);
+        }
+
+        function handleImageError(img) {
+            // Prevent infinite error loops
+            if (img.dataset.errorHandled) {
+                return;
+            }
+            img.dataset.errorHandled = 'true';
+
+            // Try different fallback options
+            if (img.src.indexOf('no-image.png') === -1 && img.src.indexOf('placeholder') === -1) {
+                // First try: Use a generic no-image placeholder
+                img.src = 'https://via.placeholder.com/400x300/f8f9fa/6c757d?text=🍽️+Food+Image';
+            } else {
+                // Final fallback: Create a styled placeholder div
+                img.style.display = 'none';
+                const placeholder = document.createElement('div');
+                placeholder.className = 'card-img-top d-flex align-items-center justify-content-center bg-light border';
+                placeholder.style.cssText = 'height: 200px; background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); border-radius: 8px 8px 0 0;';
+                placeholder.innerHTML = `
+                    <div class="text-center text-muted">
+                        <i class="fas fa-utensils fa-3x mb-2"></i>
+                        <div><small>Food Image</small></div>
+                    </div>
+                `;
+                img.parentNode.insertBefore(placeholder, img);
+            }
+        }
+    </script>
+}

@@ -1,0 +1,21 @@
+BANNERS IMAGES FOLDER
+
+Place your banner and promotional images here.
+
+Recommended Images:
+- hero-banner.jpg (1200x400px)
+- special-offer.jpg (1200x400px)
+- new-menu.jpg (1200x400px)
+- delivery-banner.jpg (1200x400px)
+- about-us-banner.jpg (1200x400px)
+
+Image Guidelines:
+- Size: 1200x400px (landscape)
+- Format: JPG, PNG, WebP
+- Max file size: 800KB
+- Use descriptive filenames
+- Optimize for web use
+- Consider mobile versions
+
+Example Usage:
+~/Images/Banners/hero-banner.jpg

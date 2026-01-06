@@ -1,0 +1,256 @@
+@{
+    ViewBag.Title = "Add Money to Wallet - Namma Veedu RGCET";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-6 col-md-8">
+            <div class="card">
+                <div class="card-header text-center">
+                    <h3><i class="fas fa-plus-circle me-2"></i>Add Money to Wallet</h3>
+                    <p class="text-muted mb-0">Current Balance: <strong class="text-success">₹@ViewBag.CurrentBalance</strong></p>
+                </div>
+                <div class="card-body">
+                    <form id="addMoneyForm">
+                        @Html.AntiForgeryToken()
+                        
+                        <!-- Quick Amount Selection -->
+                        <div class="mb-4">
+                            <label class="form-label">Quick Select Amount</label>
+                            <div class="row g-2">
+                                <div class="col-4">
+                                    <button type="button" class="btn btn-outline-primary w-100 amount-btn" data-amount="100">₹100</button>
+                                </div>
+                                <div class="col-4">
+                                    <button type="button" class="btn btn-outline-primary w-100 amount-btn" data-amount="200">₹200</button>
+                                </div>
+                                <div class="col-4">
+                                    <button type="button" class="btn btn-outline-primary w-100 amount-btn" data-amount="500">₹500</button>
+                                </div>
+                                <div class="col-4">
+                                    <button type="button" class="btn btn-outline-primary w-100 amount-btn" data-amount="1000">₹1000</button>
+                                </div>
+                                <div class="col-4">
+                                    <button type="button" class="btn btn-outline-primary w-100 amount-btn" data-amount="2000">₹2000</button>
+                                </div>
+                                <div class="col-4">
+                                    <button type="button" class="btn btn-outline-primary w-100 amount-btn" data-amount="5000">₹5000</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Custom Amount -->
+                        <div class="mb-4">
+                            <label for="amount" class="form-label">Or Enter Custom Amount</label>
+                            <div class="input-group">
+                                <span class="input-group-text">₹</span>
+                                <input type="number" class="form-control" id="amount" name="amount" 
+                                       placeholder="Enter amount" min="1" max="10000" step="1" required>
+                            </div>
+                            <small class="text-muted">Minimum: ₹1, Maximum: ₹10,000</small>
+                        </div>
+
+                        <!-- Payment Method -->
+                        <div class="mb-4">
+                            <label class="form-label">Payment Method</label>
+                            <div class="row g-2">
+                                <div class="col-md-6">
+                                    <div class="form-check payment-method-card">
+                                        <input class="form-check-input" type="radio" name="paymentMethod" id="upi" value="UPI" checked>
+                                        <label class="form-check-label w-100" for="upi">
+                                            <div class="d-flex align-items-center">
+                                                <i class="fab fa-google-pay fa-2x me-3 text-primary"></i>
+                                                <div>
+                                                    <strong>UPI</strong><br>
+                                                    <small class="text-muted">Google Pay, PhonePe, Paytm</small>
+                                                </div>
+                                            </div>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-check payment-method-card">
+                                        <input class="form-check-input" type="radio" name="paymentMethod" id="card" value="Card">
+                                        <label class="form-check-label w-100" for="card">
+                                            <div class="d-flex align-items-center">
+                                                <i class="fas fa-credit-card fa-2x me-3 text-success"></i>
+                                                <div>
+                                                    <strong>Card</strong><br>
+                                                    <small class="text-muted">Debit/Credit Card</small>
+                                                </div>
+                                            </div>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-check payment-method-card">
+                                        <input class="form-check-input" type="radio" name="paymentMethod" id="netbanking" value="NetBanking">
+                                        <label class="form-check-label w-100" for="netbanking">
+                                            <div class="d-flex align-items-center">
+                                                <i class="fas fa-university fa-2x me-3 text-info"></i>
+                                                <div>
+                                                    <strong>Net Banking</strong><br>
+                                                    <small class="text-muted">All major banks</small>
+                                                </div>
+                                            </div>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-check payment-method-card">
+                                        <input class="form-check-input" type="radio" name="paymentMethod" id="wallet" value="Wallet">
+                                        <label class="form-check-label w-100" for="wallet">
+                                            <div class="d-flex align-items-center">
+                                                <i class="fas fa-mobile-alt fa-2x me-3 text-warning"></i>
+                                                <div>
+                                                    <strong>Mobile Wallet</strong><br>
+                                                    <small class="text-muted">Paytm, Mobikwik</small>
+                                                </div>
+                                            </div>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Summary -->
+                        <div class="alert alert-light border">
+                            <div class="d-flex justify-content-between">
+                                <span>Amount to Add:</span>
+                                <strong id="summaryAmount">₹0</strong>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <span>Current Balance:</span>
+                                <span>₹@ViewBag.CurrentBalance</span>
+                            </div>
+                            <hr>
+                            <div class="d-flex justify-content-between">
+                                <strong>New Balance:</strong>
+                                <strong class="text-success" id="newBalance">₹@ViewBag.CurrentBalance</strong>
+                            </div>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg" id="submitBtn">
+                                <i class="fas fa-lock me-2"></i>Proceed to Payment
+                            </button>
+                            <a href="@Url.Action("Index")" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>Back to Wallet
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Security Info -->
+            <div class="card mt-4">
+                <div class="card-body">
+                    <h6><i class="fas fa-shield-alt me-2 text-success"></i>Secure Payment</h6>
+                    <p class="text-muted mb-0">
+                        <small>Your payment information is encrypted and secure. We use industry-standard security measures to protect your data.</small>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.payment-method-card {
+    border: 2px solid #e9ecef;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 10px;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.payment-method-card:hover {
+    border-color: #007bff;
+    background-color: #f8f9fa;
+}
+
+.payment-method-card .form-check-input:checked ~ .form-check-label {
+    color: #007bff;
+}
+
+.payment-method-card .form-check-input:checked {
+    background-color: #007bff;
+    border-color: #007bff;
+}
+
+.amount-btn.active {
+    background-color: #007bff;
+    color: white;
+    border-color: #007bff;
+}
+
+.card {
+    border: none;
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+}
+</style>
+
+<script>
+$(document).ready(function() {
+    var currentBalance = @ViewBag.CurrentBalance;
+    
+    // Quick amount selection
+    $('.amount-btn').click(function() {
+        $('.amount-btn').removeClass('active');
+        $(this).addClass('active');
+        var amount = $(this).data('amount');
+        $('#amount').val(amount);
+        updateSummary(amount);
+    });
+    
+    // Custom amount input
+    $('#amount').on('input', function() {
+        $('.amount-btn').removeClass('active');
+        var amount = parseFloat($(this).val()) || 0;
+        updateSummary(amount);
+    });
+    
+    function updateSummary(amount) {
+        $('#summaryAmount').text('₹' + amount);
+        $('#newBalance').text('₹' + (currentBalance + amount));
+    }
+    
+    // Form submission
+    $('#addMoneyForm').submit(function(e) {
+        e.preventDefault();
+        
+        var amount = parseFloat($('#amount').val());
+        var paymentMethod = $('input[name="paymentMethod"]:checked').val();
+        
+        if (!amount || amount < 1 || amount > 10000) {
+            alert('Please enter a valid amount between ₹1 and ₹10,000');
+            return;
+        }
+        
+        $('#submitBtn').prop('disabled', true).html('<i class="fas fa-spinner fa-spin me-2"></i>Processing...');
+        
+        $.post('@Url.Action("AddMoney")', {
+            amount: amount,
+            paymentMethod: paymentMethod,
+            __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+        })
+        .done(function(response) {
+            if (response.success) {
+                alert(response.message);
+                window.location.href = '@Url.Action("Index")';
+            } else {
+                alert(response.message);
+            }
+        })
+        .fail(function() {
+            alert('An error occurred. Please try again.');
+        })
+        .always(function() {
+            $('#submitBtn').prop('disabled', false).html('<i class="fas fa-lock me-2"></i>Proceed to Payment');
+        });
+    });
+});
+</script>

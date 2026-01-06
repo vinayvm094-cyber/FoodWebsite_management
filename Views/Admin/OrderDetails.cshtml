@@ -1,0 +1,643 @@
+@model NammaVeeduRGCET.Models.Order
+@{
+    ViewBag.Title = "Order Details";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+@* Add anti-forgery token for order status updates *@
+@Html.AntiForgeryToken()
+
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0">Order Details</h1>
+            <p class="text-muted">Order #@Model.OrderNumber</p>
+        </div>
+        <div>
+            @Html.ActionLink("Back to Orders", "ManageOrders", "Admin", null, new { @class = "btn btn-outline-secondary" })
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Order Information -->
+        <div class="col-lg-8">
+            <!-- Order Summary -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-receipt me-2"></i>Order Summary</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Order Number:</strong> @Model.OrderNumber</p>
+                            <p><strong>Order Date:</strong> @Model.OrderDate.ToString("MMM dd, yyyy hh:mm tt")</p>
+                            <p><strong>Customer:</strong> @Model.CustomerName</p>
+                            <p><strong>Phone:</strong> @Model.CustomerPhone</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Status:</strong> 
+                                <span class="badge bg-@(Model.OrderStatus == "Delivered" ? "success" : Model.OrderStatus == "Cancelled" ? "danger" : Model.OrderStatus == "Preparing" ? "warning" : "primary")">
+                                    @Model.OrderStatus
+                                </span>
+                            </p>
+                            <p><strong>Payment Method:</strong> @Model.PaymentMethod</p>
+                            <p><strong>Payment Status:</strong> 
+                                <span class="badge bg-@(Model.PaymentStatus == "Paid" ? "success" : "warning")">
+                                    @Model.PaymentStatus
+                                </span>
+                            </p>
+                            @if (Model.EstimatedDeliveryTime.HasValue)
+                            {
+                                <p><strong>Estimated Delivery:</strong> @Model.EstimatedDeliveryTime.Value.ToString("hh:mm tt")</p>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Order Items -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-shopping-bag me-2"></i>Order Items</h5>
+                </div>
+                <div class="card-body p-0">
+                    @if (ViewBag.OrderItems != null)
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Item</th>
+                                        <th>Quantity</th>
+                                        <th>Unit Price</th>
+                                        <th>Discount</th>
+                                        <th>Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in (IEnumerable<NammaVeeduRGCET.Models.OrderItem>)ViewBag.OrderItems)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <div>
+                                                        <strong>@item.FoodName</strong>
+                                                        @if (!string.IsNullOrEmpty(item.SpecialInstructions))
+                                                        {
+                                                            <br><small class="text-muted">Note: @item.SpecialInstructions</small>
+                                                        }
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>@item.Quantity</td>
+                                            <td>₹@item.UnitPrice.ToString("F2")</td>
+                                            <td>
+                                                @if (item.DiscountAmount > 0)
+                                                {
+                                                    <span class="text-success">-₹@item.DiscountAmount.ToString("F2")</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted">-</span>
+                                                }
+                                            </td>
+                                            <td><strong>₹@item.TotalPrice.ToString("F2")</strong></td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center py-4">
+                            <p class="text-muted">No order items found.</p>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Delivery Address -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-map-marker-alt me-2"></i>Delivery Address</h5>
+                </div>
+                <div class="card-body">
+                    <p class="mb-0">@Model.DeliveryAddress</p>
+                    @if (!string.IsNullOrEmpty(Model.SpecialInstructions))
+                    {
+                        <hr>
+                        <p class="mb-0"><strong>Special Instructions:</strong></p>
+                        <p class="text-muted mb-0">@Model.SpecialInstructions</p>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Order Actions & Summary -->
+        <div class="col-lg-4">
+            <!-- Order Total -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-calculator me-2"></i>Order Total</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <span>Subtotal:</span>
+                        <span>₹@Model.TotalAmount.ToString("F2")</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span>Tax Amount:</span>
+                        <span>₹@Model.TaxAmount.ToString("F2")</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span>Delivery Charges:</span>
+                        <span>₹@Model.DeliveryCharges.ToString("F2")</span>
+                    </div>
+                    @if (Model.DiscountAmount > 0)
+                    {
+                        <div class="d-flex justify-content-between text-success">
+                            <span>Discount:</span>
+                            <span>-₹@Model.DiscountAmount.ToString("F2")</span>
+                        </div>
+                    }
+                    <hr>
+                    <div class="d-flex justify-content-between">
+                        <strong>Final Amount:</strong>
+                        <strong class="text-primary">₹@Model.FinalAmount.ToString("F2")</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Order Actions -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-cogs me-2"></i>Order Actions</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.OrderStatus != "Delivered" && Model.OrderStatus != "Cancelled")
+                    {
+                        <div class="d-grid gap-2">
+                            @if (Model.OrderStatus == "Pending")
+                            {
+                                <button class="btn btn-warning" onclick="updateOrderStatus(@Model.OrderId, 'Preparing')">
+                                    <i class="fas fa-play me-2"></i>Start Preparing
+                                </button>
+                            }
+                            @if (Model.OrderStatus == "Preparing")
+                            {
+                                <button class="btn btn-info" onclick="updateOrderStatus(@Model.OrderId, 'Ready')">
+                                    <i class="fas fa-check me-2"></i>Mark Ready
+                                </button>
+                            }
+                            @if (Model.OrderStatus == "Ready")
+                            {
+                                <button class="btn btn-success" onclick="updateOrderStatus(@Model.OrderId, 'Delivered')">
+                                    <i class="fas fa-truck me-2"></i>Mark Delivered
+                                </button>
+                            }
+                            
+                            <hr>
+                            
+                            <button class="btn btn-outline-danger" onclick="updateOrderStatus(@Model.OrderId, 'Cancelled')">
+                                <i class="fas fa-times me-2"></i>Cancel Order
+                            </button>
+
+                            <div class="btn-group" role="group">
+                                <button class="btn btn-outline-primary" onclick="viewInvoice(@Model.OrderId)">
+                                    <i class="fas fa-eye me-2"></i>View Invoice
+                                </button>
+                                <button class="btn btn-outline-success" onclick="downloadInvoice(@Model.OrderId)">
+                                    <i class="fas fa-download me-2"></i>Download HTML
+                                </button>
+                                <button class="btn btn-outline-info" onclick="downloadInvoicePdf(@Model.OrderId)">
+                                    <i class="fas fa-file-pdf me-2"></i>Download PDF
+                                </button>
+                                <button class="btn btn-outline-secondary" onclick="downloadInvoiceText(@Model.OrderId)">
+                                    <i class="fas fa-file-alt me-2"></i>Download TXT
+                                </button>
+                            </div>
+
+                            <hr>
+                            <small class="text-muted">Test Methods (for debugging 403 error):</small>
+
+                            @if (Model.OrderStatus == "Preparing")
+                            {
+                                <button class="btn btn-outline-info btn-sm" onclick="testUpdateOrderStatus(@Model.OrderId, 'Ready')">
+                                    <i class="fas fa-check me-2"></i>TEST: Mark Ready (AJAX)
+                                </button>
+                            }
+                            @if (Model.OrderStatus == "Ready")
+                            {
+                                <button class="btn btn-outline-success btn-sm" onclick="testUpdateOrderStatus(@Model.OrderId, 'Delivered')">
+                                    <i class="fas fa-truck me-2"></i>TEST: Mark Delivered (AJAX)
+                                </button>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center">
+                            <p class="text-muted">Order is @Model.OrderStatus.ToLower()</p>
+                            <p class="text-muted">No actions available</p>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Order Timeline -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-history me-2"></i>Order Timeline</h5>
+                </div>
+                <div class="card-body">
+                    <div class="timeline">
+                        <div class="timeline-item active">
+                            <div class="timeline-marker bg-success"></div>
+                            <div class="timeline-content">
+                                <h6>Order Placed</h6>
+                                <small class="text-muted">@Model.OrderDate.ToString("MMM dd, yyyy hh:mm tt")</small>
+                            </div>
+                        </div>
+                        
+                        @if (Model.OrderStatus != "Pending")
+                        {
+                            <div class="timeline-item active">
+                                <div class="timeline-marker bg-warning"></div>
+                                <div class="timeline-content">
+                                    <h6>Preparing</h6>
+                                    <small class="text-muted">Started preparation</small>
+                                </div>
+                            </div>
+                        }
+                        
+                        @if (Model.OrderStatus == "Ready" || Model.OrderStatus == "Delivered")
+                        {
+                            <div class="timeline-item active">
+                                <div class="timeline-marker bg-info"></div>
+                                <div class="timeline-content">
+                                    <h6>Ready for Delivery</h6>
+                                    <small class="text-muted">Order is ready</small>
+                                </div>
+                            </div>
+                        }
+                        
+                        @if (Model.OrderStatus == "Delivered")
+                        {
+                            <div class="timeline-item active">
+                                <div class="timeline-marker bg-success"></div>
+                                <div class="timeline-content">
+                                    <h6>Delivered</h6>
+                                    <small class="text-muted">Order completed</small>
+                                </div>
+                            </div>
+                        }
+                        
+                        @if (Model.OrderStatus == "Cancelled")
+                        {
+                            <div class="timeline-item active">
+                                <div class="timeline-marker bg-danger"></div>
+                                <div class="timeline-content">
+                                    <h6>Cancelled</h6>
+                                    <small class="text-muted">Order was cancelled</small>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section styles {
+    <style>
+        .timeline {
+            position: relative;
+            padding-left: 30px;
+        }
+        
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 15px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: #dee2e6;
+        }
+        
+        .timeline-item {
+            position: relative;
+            margin-bottom: 20px;
+        }
+        
+        .timeline-marker {
+            position: absolute;
+            left: -23px;
+            top: 0;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            border: 3px solid #fff;
+            box-shadow: 0 0 0 2px #dee2e6;
+        }
+        
+        .timeline-item.active .timeline-marker {
+            box-shadow: 0 0 0 2px #28a745;
+        }
+        
+        .timeline-content h6 {
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+        }
+        
+        .card {
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            border: none;
+        }
+    </style>
+}
+
+@section scripts {
+    <script>
+        function updateOrderStatus(orderId, status) {
+            const confirmMessage = `Are you sure you want to change the order status to "${status}"?`;
+
+            if (confirm(confirmMessage)) {
+                try {
+                    console.log('Updating order status:', orderId, 'to', status);
+
+                    const form = document.createElement('form');
+                    form.method = 'POST';
+                    form.action = '@Url.Action("UpdateOrderStatus", "Admin")';
+
+                    const orderIdInput = document.createElement('input');
+                    orderIdInput.type = 'hidden';
+                    orderIdInput.name = 'orderId';
+                    orderIdInput.value = orderId;
+
+                    const statusInput = document.createElement('input');
+                    statusInput.type = 'hidden';
+                    statusInput.name = 'status';
+                    statusInput.value = status;
+
+                    // Get anti-forgery token safely
+                    const tokenInput = document.createElement('input');
+                    tokenInput.type = 'hidden';
+                    tokenInput.name = '__RequestVerificationToken';
+
+                    // Try multiple ways to get the token
+                    let tokenValue = '';
+                    const tokenElement = document.querySelector('input[name="__RequestVerificationToken"]');
+                    if (tokenElement) {
+                        tokenValue = tokenElement.value;
+                        console.log('Token found via querySelector');
+                    } else if (typeof $ !== 'undefined') {
+                        tokenValue = $('input[name="__RequestVerificationToken"]').val() || '';
+                        console.log('Token found via jQuery');
+                    }
+
+                    if (!tokenValue) {
+                        console.error('Anti-forgery token not found');
+                        alert('Security token not found. Please refresh the page and try again.');
+                        return;
+                    }
+
+                    tokenInput.value = tokenValue;
+                    console.log('Using token:', tokenValue.substring(0, 20) + '...');
+
+                    form.appendChild(orderIdInput);
+                    form.appendChild(statusInput);
+                    form.appendChild(tokenInput);
+
+                    document.body.appendChild(form);
+                    console.log('Submitting form...');
+                    form.submit();
+                } catch (error) {
+                    console.error('Error updating order status:', error);
+                    alert('An error occurred while updating the order status. Please try again.');
+                }
+            }
+        }
+
+        // Alternative AJAX-based update function for testing
+        function testUpdateOrderStatus(orderId, status) {
+            const confirmMessage = `Are you sure you want to change the order status to "${status}"? (TEST METHOD)`;
+
+            if (confirm(confirmMessage)) {
+                console.log('Testing order status update via AJAX:', orderId, 'to', status);
+
+                // Show loading indicator
+                const button = event.target;
+                const originalText = button.innerHTML;
+                button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Updating...';
+                button.disabled = true;
+
+                $.ajax({
+                    url: '@Url.Action("TestUpdateOrderStatus", "Admin")',
+                    type: 'POST',
+                    data: {
+                        orderId: orderId,
+                        status: status
+                    },
+                    success: function(response) {
+                        console.log('AJAX response:', response);
+                        if (response.success) {
+                            alert('Order status updated successfully!');
+                            location.reload();
+                        } else {
+                            alert('Failed to update order status: ' + response.message);
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        console.error('AJAX error:', xhr.status, xhr.statusText, error);
+                        alert('Error updating order status: ' + xhr.status + ' ' + xhr.statusText);
+                    },
+                    complete: function() {
+                        // Reset button
+                        button.innerHTML = originalText;
+                        button.disabled = false;
+                    }
+                });
+            }
+        }
+
+        // View invoice function - Opens in new window for viewing/printing
+        function viewInvoice(orderId) {
+            try {
+                console.log('Viewing invoice for order:', orderId);
+
+                // Show loading indicator
+                var button = event.target;
+                var originalText = button.innerHTML;
+                button.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Loading...';
+                button.disabled = true;
+
+                // Create invoice URL for viewing
+                var invoiceUrl = '@Url.Action("ViewInvoice", "Admin")' + '/' + orderId;
+                console.log('Invoice URL:', invoiceUrl);
+
+                // Open invoice in new window for viewing/printing
+                var invoiceWindow = window.open(invoiceUrl, '_blank', 'width=900,height=700,scrollbars=yes,resizable=yes');
+
+                // Add print functionality when window loads
+                if (invoiceWindow) {
+                    invoiceWindow.onload = function() {
+                        setTimeout(function() {
+                            if (confirm('Invoice opened in new window. Would you like to print it now?')) {
+                                invoiceWindow.print();
+                            }
+                        }, 1000);
+                    };
+                } else {
+                    alert('Please allow popups to view the invoice.');
+                }
+
+                // Reset button after a delay
+                setTimeout(function() {
+                    button.innerHTML = originalText;
+                    button.disabled = false;
+                }, 2000);
+
+                console.log('Invoice view initiated');
+            } catch (error) {
+                console.error('Error viewing invoice:', error);
+                alert('Error viewing invoice. Please try again.');
+
+                // Reset button
+                if (event && event.target) {
+                    event.target.innerHTML = '<i class="fas fa-eye me-2"></i>View Invoice';
+                    event.target.disabled = false;
+                }
+            }
+        }
+
+        // Download invoice as HTML file
+        function downloadInvoice(orderId) {
+            try {
+                console.log('Downloading HTML invoice for order:', orderId);
+
+                // Show loading indicator
+                var button = event.target;
+                var originalText = button.innerHTML;
+                button.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Downloading...';
+                button.disabled = true;
+
+                // Create download URL
+                var downloadUrl = '@Url.Action("DownloadInvoice", "Admin")' + '/' + orderId;
+                console.log('Download URL:', downloadUrl);
+
+                // Trigger download
+                window.location.href = downloadUrl;
+
+                // Show success message
+                setTimeout(function() {
+                    toastr.success('Invoice HTML file download started!');
+                }, 500);
+
+                // Reset button after a delay
+                setTimeout(function() {
+                    button.innerHTML = originalText;
+                    button.disabled = false;
+                }, 2000);
+
+                console.log('Invoice HTML download initiated');
+            } catch (error) {
+                console.error('Error downloading invoice:', error);
+                alert('Error downloading invoice. Please try again.');
+
+                // Reset button
+                if (event && event.target) {
+                    event.target.innerHTML = '<i class="fas fa-download me-2"></i>Download HTML';
+                    event.target.disabled = false;
+                }
+            }
+        }
+
+        // Download invoice as PDF-ready HTML file
+        function downloadInvoicePdf(orderId) {
+            try {
+                console.log('Downloading PDF invoice for order:', orderId);
+
+                // Show loading indicator
+                var button = event.target;
+                var originalText = button.innerHTML;
+                button.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Preparing PDF...';
+                button.disabled = true;
+
+                // Create PDF download URL
+                var pdfUrl = '@Url.Action("DownloadInvoicePdf", "Admin")' + '/' + orderId;
+                console.log('PDF URL:', pdfUrl);
+
+                // Trigger download
+                window.location.href = pdfUrl;
+
+                // Show success message with instructions
+                setTimeout(function() {
+                    toastr.success('PDF-ready invoice downloaded! Open the file and use Ctrl+P to save as PDF.');
+                }, 500);
+
+                // Reset button after a delay
+                setTimeout(function() {
+                    button.innerHTML = originalText;
+                    button.disabled = false;
+                }, 2000);
+
+                console.log('Invoice PDF download initiated');
+            } catch (error) {
+                console.error('Error downloading PDF invoice:', error);
+                alert('Error downloading PDF invoice. Please try again.');
+
+                // Reset button
+                if (event && event.target) {
+                    event.target.innerHTML = '<i class="fas fa-file-pdf me-2"></i>Download PDF';
+                    event.target.disabled = false;
+                }
+            }
+        }
+
+        // Download invoice as text file
+        function downloadInvoiceText(orderId) {
+            try {
+                console.log('Downloading text invoice for order:', orderId);
+
+                // Show loading indicator
+                var button = event.target;
+                var originalText = button.innerHTML;
+                button.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Downloading...';
+                button.disabled = true;
+
+                // Create text download URL
+                var textUrl = '@Url.Action("DownloadInvoiceText", "Admin")' + '/' + orderId;
+                console.log('Text URL:', textUrl);
+
+                // Trigger download
+                window.location.href = textUrl;
+
+                // Show success message
+                setTimeout(function() {
+                    toastr.success('Invoice text file download started!');
+                }, 500);
+
+                // Reset button after a delay
+                setTimeout(function() {
+                    button.innerHTML = originalText;
+                    button.disabled = false;
+                }, 2000);
+
+                console.log('Invoice text download initiated');
+            } catch (error) {
+                console.error('Error downloading text invoice:', error);
+                alert('Error downloading text invoice. Please try again.');
+
+                // Reset button
+                if (event && event.target) {
+                    event.target.innerHTML = '<i class="fas fa-file-alt me-2"></i>Download TXT';
+                    event.target.disabled = false;
+                }
+            }
+        }
+    </script>
+}

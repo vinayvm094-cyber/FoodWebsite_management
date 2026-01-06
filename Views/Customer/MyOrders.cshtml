@@ -1,0 +1,515 @@
+@model IEnumerable<NammaVeeduRGCET.Models.Order>
+@{
+    ViewBag.Title = "My Orders";
+}
+
+<div class="container py-5">
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="section-title">My Orders</h1>
+            <p class="text-muted">Track and manage your food orders</p>
+        </div>
+        @Html.ActionLink("Browse Menu", "BrowseMenu", "Customer", null, new { @class = "btn btn-primary" })
+    </div>
+
+    <!-- Order Filters -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="row align-items-center">
+                <div class="col-md-3">
+                    <label for="statusFilter" class="form-label">Filter by Status:</label>
+                    <select class="form-select" id="statusFilter" onchange="filterOrders()">
+                        <option value="">All Orders</option>
+                        <option value="pending">Pending</option>
+                        <option value="confirmed">Confirmed</option>
+                        <option value="preparing">Preparing</option>
+                        <option value="ready">Ready</option>
+                        <option value="delivered">Delivered</option>
+                        <option value="cancelled">Cancelled</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="dateFilter" class="form-label">Filter by Date:</label>
+                    <select class="form-select" id="dateFilter" onchange="filterOrders()">
+                        <option value="">All Time</option>
+                        <option value="today">Today</option>
+                        <option value="week">This Week</option>
+                        <option value="month">This Month</option>
+                        <option value="year">This Year</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label for="searchOrder" class="form-label">Search Orders:</label>
+                    <input type="text" class="form-control" id="searchOrder" placeholder="Search by order number..." onkeyup="searchOrders()">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">&nbsp;</label>
+                    <button class="btn btn-outline-secondary w-100" onclick="clearFilters()">
+                        <i class="fas fa-times me-1"></i>Clear
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (Model.Any())
+    {
+        <!-- Orders List -->
+        <div id="ordersContainer">
+            @foreach (var order in Model)
+            {
+                <div class="card mb-3 order-card" 
+                     data-status="@order.OrderStatus.ToLower()" 
+                     data-date="@order.OrderDate.ToString("yyyy-MM-dd")"
+                     data-order-number="@order.OrderNumber.ToLower()">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col-md-2">
+                                <div class="text-center">
+                                    <h6 class="mb-1">Order #</h6>
+                                    <strong class="text-primary">@order.OrderNumber</strong>
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="text-center">
+                                    <h6 class="mb-1">Date</h6>
+                                    <span>@order.OrderDate.ToString("MMM dd, yyyy")</span>
+                                    <br>
+                                    <small class="text-muted">@order.OrderDate.ToString("hh:mm tt")</small>
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="text-center">
+                                    <h6 class="mb-1">Status</h6>
+                                    <span class="order-status status-@order.OrderStatus.ToLower()">
+                                        @order.StatusDisplay
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="text-center">
+                                    <h6 class="mb-1">Items</h6>
+                                    <span>@order.ItemsCount items</span>
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="text-center">
+                                    <h6 class="mb-1">Total</h6>
+                                    <strong class="text-success">₹@order.FinalAmount</strong>
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="text-center">
+                                    <div class="d-grid gap-1">
+                                        @Html.ActionLink("View Details", "OrderDetails", "Customer", new { id = order.OrderId }, new { @class = "btn btn-sm btn-outline-primary" })
+                                        @if (order.CanCancel)
+                                        {
+                                            <button class="btn btn-sm btn-outline-danger" onclick="showCancelModal(@order.OrderId, '@order.OrderNumber')">
+                                                Cancel
+                                            </button>
+                                        }
+                                        @if (order.OrderStatus == "Delivered")
+                                        {
+                                            <button class="btn btn-sm btn-outline-warning" onclick="showReviewModal(@order.OrderId)">
+                                                Review
+                                            </button>
+                                        }
+                                        @if (order.OrderStatus == "Delivered" && (order.PaymentStatus == "Completed" || order.PaymentStatus == "Paid"))
+                                        {
+                                            <button class="btn btn-sm btn-outline-info" onclick="downloadInvoiceFromList(@order.OrderId, '@order.OrderNumber')">
+                                                <i class="fas fa-download"></i> Invoice
+                                            </button>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Order Progress Bar -->
+                        <div class="mt-3">
+                            <div class="order-progress">
+                                <div class="progress-step @(order.OrderStatus != "Cancelled" ? "completed" : "")">
+                                    <div class="step-icon"><i class="fas fa-shopping-cart"></i></div>
+                                    <div class="step-label">Ordered</div>
+                                </div>
+                                <div class="progress-step @(order.OrderStatus == "Confirmed" || order.OrderStatus == "Preparing" || order.OrderStatus == "Ready" || order.OrderStatus == "Delivered" ? "completed" : "")">
+                                    <div class="step-icon"><i class="fas fa-check"></i></div>
+                                    <div class="step-label">Confirmed</div>
+                                </div>
+                                <div class="progress-step @(order.OrderStatus == "Preparing" || order.OrderStatus == "Ready" || order.OrderStatus == "Delivered" ? "completed" : "")">
+                                    <div class="step-icon"><i class="fas fa-utensils"></i></div>
+                                    <div class="step-label">Preparing</div>
+                                </div>
+                                <div class="progress-step @(order.OrderStatus == "Ready" || order.OrderStatus == "Delivered" ? "completed" : "")">
+                                    <div class="step-icon"><i class="fas fa-box"></i></div>
+                                    <div class="step-label">Ready</div>
+                                </div>
+                                <div class="progress-step @(order.OrderStatus == "Delivered" ? "completed" : "")">
+                                    <div class="step-icon"><i class="fas fa-truck"></i></div>
+                                    <div class="step-label">Delivered</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        @if (order.OrderStatus == "Cancelled")
+                        {
+                            <div class="alert alert-warning mt-3 mb-0">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                <strong>Order Cancelled</strong>
+                                @if (!string.IsNullOrEmpty(order.CancellationReason))
+                                {
+                                    <br><small>Reason: @order.CancellationReason</small>
+                                }
+                            </div>
+                        }
+                        else if (order.EstimatedDeliveryTime.HasValue && order.OrderStatus != "Delivered")
+                        {
+                            <div class="alert alert-info mt-3 mb-0">
+                                <i class="fas fa-clock me-2"></i>
+                                <strong>Estimated Delivery:</strong> @order.EstimatedDeliveryTime.Value.ToString("hh:mm tt")
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- Pagination -->
+        if (ViewBag.TotalPages > 1)
+        {
+            <nav aria-label="Orders pagination" class="mt-4">
+                <ul class="pagination justify-content-center">
+                    @if (ViewBag.CurrentPage > 1)
+                    {
+                        <li class="page-item">
+                            @Html.ActionLink("Previous", "MyOrders", "Customer", new { page = ViewBag.CurrentPage - 1 }, new { @class = "page-link" })
+                        </li>
+                    }
+
+                    @for (int i = Math.Max(1, ViewBag.CurrentPage - 2); i <= Math.Min(ViewBag.TotalPages, ViewBag.CurrentPage + 2); i++)
+                    {
+                        <li class="page-item @(i == ViewBag.CurrentPage ? "active" : "")">
+                            @Html.ActionLink(i.ToString(), "MyOrders", "Customer", new { page = i }, new { @class = "page-link" })
+                        </li>
+                    }
+
+                    @if (ViewBag.CurrentPage < ViewBag.TotalPages)
+                    {
+                        <li class="page-item">
+                            @Html.ActionLink("Next", "MyOrders", "Customer", new { page = ViewBag.CurrentPage + 1 }, new { @class = "page-link" })
+                        </li>
+                    }
+                </ul>
+            </nav>
+        }
+    }
+    else
+    {
+        <!-- No Orders -->
+        <div class="text-center py-5">
+            <i class="fas fa-shopping-bag fa-4x text-muted mb-4"></i>
+            <h3 class="text-muted mb-3">No orders found</h3>
+            <p class="text-muted mb-4">You haven't placed any orders yet. Start by browsing our delicious menu!</p>
+            @Html.ActionLink("Browse Menu", "BrowseMenu", "Customer", null, new { @class = "btn btn-primary btn-lg" })
+        </div>
+    }
+</div>
+
+<!-- Cancel Order Modal -->
+<div class="modal fade" id="cancelOrderModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Cancel Order</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to cancel order <strong id="cancelOrderNumber"></strong>?</p>
+                <div class="mb-3">
+                    <label for="cancellationReason" class="form-label">Reason for cancellation:</label>
+                    <select class="form-select" id="cancellationReason">
+                        <option value="">Select a reason</option>
+                        <option value="Changed my mind">Changed my mind</option>
+                        <option value="Ordered by mistake">Ordered by mistake</option>
+                        <option value="Taking too long">Taking too long</option>
+                        <option value="Found better option">Found better option</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="mb-3" id="otherReasonDiv" style="display: none;">
+                    <label for="otherReason" class="form-label">Please specify:</label>
+                    <textarea class="form-control" id="otherReason" rows="2"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Keep Order</button>
+                <button type="button" class="btn btn-danger" onclick="confirmCancelOrder()">Cancel Order</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        let orderToCancel = null;
+
+        function filterOrders() {
+            const statusFilter = document.getElementById('statusFilter').value.toLowerCase();
+            const dateFilter = document.getElementById('dateFilter').value;
+            const orders = document.querySelectorAll('.order-card');
+            
+            orders.forEach(order => {
+                let showOrder = true;
+                
+                // Status filter
+                if (statusFilter && order.dataset.status !== statusFilter) {
+                    showOrder = false;
+                }
+                
+                // Date filter
+                if (dateFilter && showOrder) {
+                    const orderDate = new Date(order.dataset.date);
+                    const today = new Date();
+                    
+                    switch(dateFilter) {
+                        case 'today':
+                            showOrder = orderDate.toDateString() === today.toDateString();
+                            break;
+                        case 'week':
+                            const weekAgo = new Date(today.getTime() - 7 * 24 * 60 * 60 * 1000);
+                            showOrder = orderDate >= weekAgo;
+                            break;
+                        case 'month':
+                            showOrder = orderDate.getMonth() === today.getMonth() && orderDate.getFullYear() === today.getFullYear();
+                            break;
+                        case 'year':
+                            showOrder = orderDate.getFullYear() === today.getFullYear();
+                            break;
+                    }
+                }
+                
+                order.style.display = showOrder ? 'block' : 'none';
+            });
+        }
+
+        function searchOrders() {
+            const searchTerm = document.getElementById('searchOrder').value.toLowerCase();
+            const orders = document.querySelectorAll('.order-card');
+            
+            orders.forEach(order => {
+                const orderNumber = order.dataset.orderNumber;
+                const shouldShow = orderNumber.includes(searchTerm);
+                order.style.display = shouldShow ? 'block' : 'none';
+            });
+        }
+
+        function clearFilters() {
+            document.getElementById('statusFilter').value = '';
+            document.getElementById('dateFilter').value = '';
+            document.getElementById('searchOrder').value = '';
+            
+            document.querySelectorAll('.order-card').forEach(order => {
+                order.style.display = 'block';
+            });
+        }
+
+        function showCancelModal(orderId, orderNumber) {
+            orderToCancel = orderId;
+            document.getElementById('cancelOrderNumber').textContent = orderNumber;
+            document.getElementById('cancellationReason').value = '';
+            document.getElementById('otherReason').value = '';
+            document.getElementById('otherReasonDiv').style.display = 'none';
+            
+            const modal = new bootstrap.Modal(document.getElementById('cancelOrderModal'));
+            modal.show();
+        }
+
+        function confirmCancelOrder() {
+            const reason = document.getElementById('cancellationReason').value;
+            const otherReason = document.getElementById('otherReason').value;
+            
+            if (!reason) {
+                alert('Please select a reason for cancellation');
+                return;
+            }
+            
+            const finalReason = reason === 'Other' ? otherReason : reason;
+            
+            if (reason === 'Other' && !otherReason.trim()) {
+                alert('Please specify the reason');
+                return;
+            }
+
+            // Submit cancellation
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = '@Url.Action("CancelOrder", "Customer")';
+            
+            const orderIdInput = document.createElement('input');
+            orderIdInput.type = 'hidden';
+            orderIdInput.name = 'orderId';
+            orderIdInput.value = orderToCancel;
+            
+            const reasonInput = document.createElement('input');
+            reasonInput.type = 'hidden';
+            reasonInput.name = 'reason';
+            reasonInput.value = finalReason;
+            
+            const tokenInput = document.createElement('input');
+            tokenInput.type = 'hidden';
+            tokenInput.name = '__RequestVerificationToken';
+            tokenInput.value = $('input[name="__RequestVerificationToken"]').val();
+            
+            form.appendChild(orderIdInput);
+            form.appendChild(reasonInput);
+            form.appendChild(tokenInput);
+            
+            document.body.appendChild(form);
+            form.submit();
+        }
+
+        function showReviewModal(orderId) {
+            // This would open a review modal
+            alert('Review feature will be implemented in the feedback module');
+        }
+
+        // Show/hide other reason field
+        document.getElementById('cancellationReason').addEventListener('change', function() {
+            const otherReasonDiv = document.getElementById('otherReasonDiv');
+            if (this.value === 'Other') {
+                otherReasonDiv.style.display = 'block';
+            } else {
+                otherReasonDiv.style.display = 'none';
+            }
+        });
+    </script>
+
+    <style>
+        .order-progress {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            margin: 1rem 0;
+        }
+
+        .order-progress::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background-color: #e9ecef;
+            z-index: 1;
+        }
+
+        .progress-step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        .step-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #e9ecef;
+            color: #6c757d;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 8px;
+            border: 2px solid #e9ecef;
+        }
+
+        .progress-step.completed .step-icon {
+            background-color: #28a745;
+            color: white;
+            border-color: #28a745;
+        }
+
+        .step-label {
+            font-size: 0.75rem;
+            color: #6c757d;
+            text-align: center;
+        }
+
+        .progress-step.completed .step-label {
+            color: #28a745;
+            font-weight: 600;
+        }
+
+        .order-card {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .order-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+    </style>
+
+    <script>
+        function showCancelModal(orderId, orderNumber) {
+            alert('Cancel order functionality will be implemented');
+        }
+
+        function showReviewModal(orderId) {
+            alert('Review functionality will be implemented');
+        }
+
+        function downloadInvoiceFromList(orderId, orderNumber) {
+            try {
+                console.log('Downloading invoice for order:', orderId, orderNumber);
+
+                // Show loading indicator
+                var button = event.target;
+                var originalText = button.innerHTML;
+                button.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+                button.disabled = true;
+
+                // Create invoice URL
+                var invoiceUrl = '@Url.Action("DownloadInvoice", "Customer")' + '/' + orderId;
+                console.log('Invoice URL:', invoiceUrl);
+
+                // Open invoice in new window for printing
+                var invoiceWindow = window.open(invoiceUrl, '_blank', 'width=800,height=600,scrollbars=yes,resizable=yes');
+
+                // Add print functionality when window loads
+                if (invoiceWindow) {
+                    invoiceWindow.onload = function() {
+                        // Add print button and auto-print functionality
+                        setTimeout(function() {
+                            if (confirm('Invoice opened in new window. Would you like to print it now?')) {
+                                invoiceWindow.print();
+                            }
+                        }, 1000);
+                    };
+                } else {
+                    alert('Please allow popups to view the invoice.');
+                }
+
+                // Reset button after a delay
+                setTimeout(function() {
+                    button.innerHTML = originalText;
+                    button.disabled = false;
+                }, 2000);
+
+                console.log('Invoice download initiated for order:', orderNumber);
+            } catch (error) {
+                console.error('Error downloading invoice:', error);
+                alert('Error downloading invoice. Please try again.');
+
+                // Reset button
+                if (event && event.target) {
+                    event.target.innerHTML = '<i class="fas fa-download"></i> Invoice';
+                    event.target.disabled = false;
+                }
+            }
+        }
+    </script>
+}

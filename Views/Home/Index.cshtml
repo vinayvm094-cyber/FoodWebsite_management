@@ -1,0 +1,152 @@
+@{
+    ViewBag.Title = "Home";
+}
+
+@Html.AntiForgeryToken()
+
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h1 class="display-4 fw-bold mb-4">Namma Veedu RGCET - Authentic South Indian Cuisine</h1>
+                <p class="lead mb-4">Experience the best of South Indian flavors and mouth-watering fast food, made with traditional recipes, fresh ingredients, and home-style cooking — delivered straight to your doorstep.</p>
+                <div class="d-flex gap-3">
+                    @Html.ActionLink("Order Now", "Menu", "Home", null, new { @class = "btn btn-light btn-lg" })
+                    @Html.ActionLink("View Menu", "Menu", "Home", null, new { @class = "btn btn-outline-light btn-lg" })
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <img src="~/Images/hero-food.jpg" alt="Namma Veedu RGCET - South Indian Food" class="img-fluid rounded" style="max-height: 400px; object-fit: cover;">
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Categories -->
+<section class="py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="section-title">Popular Categories</h2>
+            <p class="text-muted">Explore our most loved food categories</p>
+        </div>
+        
+        <div class="row">
+            @foreach (var category in ViewBag.Categories)
+            {
+                <div class="col-md-3 col-sm-6 mb-4">
+                    <div class="card h-100 text-center">
+                        <div class="card-body">
+                            <img src="~/Images/Categories/@(category.CategoryImage ?? "default.jpg")" 
+                                 alt="@category.CategoryName" 
+                                 class="img-fluid rounded-circle mb-3" 
+                                 style="width: 80px; height: 80px; object-fit: cover;">
+                            <h5 class="card-title">@category.CategoryName</h5>
+                            <p class="card-text text-muted">@category.Description</p>
+                            @Html.ActionLink("View Items", "Menu", "Home", new { categoryId = category.CategoryId }, new { @class = "btn btn-primary" })
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- Featured Items -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="section-title">Featured Items</h2>
+            <p class="text-muted">Special offers and popular dishes</p>
+        </div>
+        
+        <div class="row">
+            @foreach (var item in ViewBag.FeaturedItems)
+            {
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="card food-card h-100">
+                        @if (item.DiscountPercentage > 0)
+                        {
+                            <div class="discount-badge">@item.DiscountPercentage% OFF</div>
+                        }
+                        <img src="@(item.FoodImage != null && item.FoodImage.StartsWith("http") ? item.FoodImage : Url.Content("~/Images/FoodItems/" + (item.FoodImage ?? "default.jpg")))"
+                             alt="@item.FoodName"
+                             class="card-img-top food-image"
+                             loading="lazy"
+                             onload="this.classList.remove('loading')"
+                             onerror="handleImageError(this)">
+                        <div class="card-body">
+                            <h5 class="card-title">@item.FoodName</h5>
+                            <p class="card-text">@item.Description</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="price-range">
+                                    @if (item.DiscountPercentage > 0)
+                                    {
+                                        <span class="text-decoration-line-through text-muted">₹@item.Price</span>
+                                        <span class="fw-bold">₹@item.DiscountedPrice</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="fw-bold">₹@item.Price</span>
+                                    }
+                                </div>
+                                @Html.ActionLink("View Details", "FoodDetails", "Home", new { id = item.FoodItemId }, new { @class = "btn btn-primary btn-sm" })
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+        
+        <div class="text-center mt-4">
+            @Html.ActionLink("View All Items", "Menu", "Home", null, new { @class = "btn btn-primary btn-lg" })
+        </div>
+    </div>
+</section>
+
+<!-- Why Choose Us -->
+<section class="py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="section-title">Why Choose Us?</h2>
+            <p class="text-muted">We're committed to providing the best food experience</p>
+        </div>
+        
+        <div class="row">
+            <div class="col-md-4 text-center mb-4">
+                <div class="mb-3">
+                    <i class="fas fa-clock fa-3x text-primary"></i>
+                </div>
+                <h4>Fast Delivery</h4>
+                <p class="text-muted">Quick and reliable delivery service to get your food fresh and hot.</p>
+            </div>
+            <div class="col-md-4 text-center mb-4">
+                <div class="mb-3">
+                    <i class="fas fa-leaf fa-3x text-primary"></i>
+                </div>
+                <h4>Fresh Ingredients</h4>
+                <p class="text-muted">We use only the freshest, highest quality ingredients in all our dishes.</p>
+            </div>
+            <div class="col-md-4 text-center mb-4">
+                <div class="mb-3">
+                    <i class="fas fa-star fa-3x text-primary"></i>
+                </div>
+                <h4>Quality Service</h4>
+                <p class="text-muted">Exceptional customer service and satisfaction guaranteed.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Call to Action -->
+<section class="py-5 bg-primary text-white">
+    <div class="container text-center">
+        <h2 class="mb-4">Ready to Order?</h2>
+        <p class="lead mb-4">Join thousands of satisfied customers and experience the best food delivery service.</p>
+        @if (ViewBag.IsUserLoggedIn != true)
+        {
+            @Html.ActionLink("Sign Up Now", "Register", "Account", null, new { @class = "btn btn-light btn-lg me-3" })
+        }
+        @Html.ActionLink("Browse Menu", "Menu", "Home", null, new { @class = "btn btn-outline-light btn-lg" })
+    </div>
+</section>

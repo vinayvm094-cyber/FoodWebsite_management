@@ -1,0 +1,282 @@
+@{
+    ViewBag.Title = "Customer Dashboard";
+}
+
+@Html.AntiForgeryToken()
+
+<div class="container py-4">
+    <!-- Welcome Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="dashboard-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h2 class="mb-2">Welcome back, @ViewBag.UserName!</h2>
+                        <p class="mb-0 opacity-75">Ready to order some delicious food?</p>
+                    </div>
+                    <div class="text-end">
+                        <i class="fas fa-utensils fa-3x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="row mb-4">
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card stats-card text-center">
+                <div class="card-body">
+                    <i class="fas fa-shopping-bag fa-2x text-primary mb-2"></i>
+                    <div class="stats-number">@ViewBag.TotalOrders</div>
+                    <p class="text-muted mb-0">Total Orders</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card stats-card text-center">
+                <div class="card-body">
+                    <i class="fas fa-shopping-cart fa-2x text-success mb-2"></i>
+                    <div class="stats-number">@ViewBag.CartSummary.ItemsCount</div>
+                    <p class="text-muted mb-0">Items in Cart</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card stats-card text-center">
+                <div class="card-body">
+                    <i class="fas fa-rupee-sign fa-2x text-warning mb-2"></i>
+                    <div class="stats-number">@Html.Raw("&#8377;")@ViewBag.CartSummary.Total.ToString("F2")</div>
+                    <p class="text-muted mb-0">Cart Total</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card stats-card text-center">
+                <div class="card-body">
+                    <i class="fas fa-star fa-2x text-info mb-2"></i>
+                    <div class="stats-number">0</div>
+                    <p class="text-muted mb-0">Reviews Given</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Recent Orders -->
+        <div class="col-lg-8 mb-4">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fas fa-history me-2"></i>Recent Orders</h5>
+                    @Html.ActionLink("View All", "MyOrders", "Customer", null, new { @class = "btn btn-sm btn-outline-primary" })
+                </div>
+                <div class="card-body">
+                    @if (ViewBag.RecentOrders != null && ((IEnumerable<NammaVeeduRGCET.Models.Order>)ViewBag.RecentOrders).Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Order #</th>
+                                        <th>Date</th>
+                                        <th>Status</th>
+                                        <th>Total</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var order in (IEnumerable<NammaVeeduRGCET.Models.Order>)ViewBag.RecentOrders)
+                                    {
+                                        <tr>
+                                            <td><strong>@order.OrderNumber</strong></td>
+                                            <td>@order.OrderDate.ToString("MMM dd, yyyy")</td>
+                                            <td>
+                                                <span class="order-status status-@order.OrderStatus.ToLower()">
+                                                    @order.StatusDisplay
+                                                </span>
+                                            </td>
+                                            <td><strong>@Html.Raw("&#8377;")@order.FinalAmount.ToString("F2")</strong></td>
+                                            <td>
+                                                @Html.ActionLink("View", "OrderDetails", "Customer", new { id = order.OrderId }, new { @class = "btn btn-sm btn-outline-primary" })
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center py-4">
+                            <i class="fas fa-shopping-bag fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">No orders yet</h5>
+                            <p class="text-muted">Start by browsing our delicious menu!</p>
+                            @Html.ActionLink("Browse Menu", "BrowseMenu", "Customer", null, new { @class = "btn btn-primary" })
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions & Cart Summary -->
+        <div class="col-lg-4">
+            <!-- Quick Actions -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-bolt me-2"></i>Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        @Html.ActionLink("Browse Menu", "BrowseMenu", "Customer", null, new { @class = "btn btn-primary" })
+                        @Html.ActionLink("View Cart", "ViewCart", "Customer", null, new { @class = "btn btn-outline-primary" })
+                        @Html.ActionLink("My Orders", "MyOrders", "Customer", null, new { @class = "btn btn-outline-secondary" })
+                        @Html.ActionLink("💰 My Wallet", "Index", "Wallet", null, new { @class = "btn btn-outline-success" })
+                        @Html.ActionLink("🎟️ My Coupons", "Index", "Coupon", null, new { @class = "btn btn-outline-warning" })
+                        @Html.ActionLink("🎁 Refer & Earn", "Index", "Referral", null, new { @class = "btn btn-outline-info" })
+                        @Html.ActionLink("❤️ My Favorites", "Index", "Favorites", null, new { @class = "btn btn-outline-danger" })
+                        @Html.ActionLink("🚚 Track Orders", "TrackOrder", "OrderTracking", null, new { @class = "btn btn-outline-dark" })
+                        @Html.ActionLink("My Profile", "Profile", "Account", null, new { @class = "btn btn-outline-secondary" })
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cart Summary -->
+            @if (ViewBag.CartSummary.ItemsCount > 0)
+            {
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-shopping-cart me-2"></i>Cart Summary</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Items:</span>
+                            <span>@ViewBag.CartSummary.ItemsCount</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Subtotal:</span>
+                            <span>@Html.Raw("&#8377;")@ViewBag.CartSummary.Subtotal.ToString("F2")</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Tax:</span>
+                            <span>@Html.Raw("&#8377;")@ViewBag.CartSummary.TaxAmount.ToString("F2")</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Delivery:</span>
+                            <span>
+                                @if (ViewBag.CartSummary.DeliveryCharges == 0)
+                                {
+                                    <span class="text-success">FREE</span>
+                                }
+                                else
+                                {
+                                    <span>@Html.Raw("&#8377;")@ViewBag.CartSummary.DeliveryCharges.ToString("F2")</span>
+                                }
+                            </span>
+                        </div>
+                        <hr>
+                        <div class="d-flex justify-content-between mb-3">
+                            <strong>Total:</strong>
+                            <strong class="text-primary">@Html.Raw("&#8377;")@ViewBag.CartSummary.Total.ToString("F2")</strong>
+                        </div>
+                        <div class="d-grid gap-2">
+                            @Html.ActionLink("View Cart", "ViewCart", "Customer", null, new { @class = "btn btn-outline-primary" })
+                            @Html.ActionLink("Checkout", "Checkout", "Customer", null, new { @class = "btn btn-primary" })
+                        </div>
+                    </div>
+                </div>
+            }
+
+            <!-- Featured Items -->
+            @if (ViewBag.FeaturedItems != null && ((IEnumerable<NammaVeeduRGCET.Models.FoodItem>)ViewBag.FeaturedItems).Any())
+            {
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-fire me-2"></i>Featured Items</h5>
+                    </div>
+                    <div class="card-body">
+                        @foreach (var item in ((IEnumerable<NammaVeeduRGCET.Models.FoodItem>)ViewBag.FeaturedItems).Take(3))
+                        {
+                            <div class="d-flex align-items-center mb-3">
+                                <img src="~/Images/FoodItems/@(item.FoodImage ?? "default.jpg")"
+                                     alt="@item.FoodName"
+                                     class="rounded me-3"
+                                     style="width: 50px; height: 50px; object-fit: cover;">
+                                <div class="flex-grow-1">
+                                    <h6 class="mb-1">@item.FoodName</h6>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <small class="text-muted">
+                                            @if (item.DiscountPercentage > 0)
+                                            {
+                                                <span class="text-decoration-line-through">@Html.Raw("&#8377;")@item.Price</span>
+                                                <span class="text-success ms-1">@Html.Raw("&#8377;")@item.DiscountedPrice</span>
+                                            }
+                                            else
+                                            {
+                                                <span>@Html.Raw("&#8377;")@item.Price</span>
+                                            }
+                                        </small>
+                                        <button class="btn btn-sm btn-outline-primary" onclick="addToCart(@item.FoodItemId)">
+                                            <i class="fas fa-plus"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                        <div class="text-center mt-3">
+                            @Html.ActionLink("View All Featured", "BrowseMenu", "Customer", new { sortBy = "discount" }, new { @class = "btn btn-sm btn-outline-primary" })
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        function addToCart(foodItemId) {
+            $.ajax({
+                url: '@Url.Action("AddToCart", "Customer")',
+                type: 'POST',
+                data: {
+                    foodItemId: foodItemId,
+                    quantity: 1,
+                    __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+                },
+                success: function (response) {
+                    if (response.success) {
+                        showAlert('success', 'Item added to cart successfully!');
+                        updateCartCount(1);
+                        setTimeout(() => location.reload(), 1000);
+                    } else {
+                        showAlert('danger', response.message || 'Failed to add item to cart');
+                    }
+                },
+                error: function () {
+                    showAlert('danger', 'An error occurred. Please try again.');
+                }
+            });
+        }
+
+        function updateCartCount(change) {
+            const cartBadge = document.querySelector('.navbar .badge');
+            if (cartBadge) {
+                const currentCount = parseInt(cartBadge.textContent) || 0;
+                const newCount = Math.max(0, currentCount + change);
+                cartBadge.textContent = newCount;
+                cartBadge.style.display = newCount === 0 ? 'none' : 'inline';
+            }
+        }
+
+        function showAlert(type, message) {
+            const alertHtml = `
+                <div class="alert alert-${type} alert-dismissible fade show alert-custom" role="alert">
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'} me-2"></i>
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>`;
+            $('main').prepend(alertHtml);
+            setTimeout(() => $('.alert').fadeOut(), 3000);
+        }
+    </script>
+}

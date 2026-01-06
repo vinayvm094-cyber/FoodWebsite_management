@@ -1,0 +1,305 @@
+@model IEnumerable<NammaVeeduRGCET.Models.FoodItem>
+@{
+    ViewBag.Title = "Search Results";
+}
+
+@Html.AntiForgeryToken()
+
+<div class="container py-5">
+    <!-- Page Header -->
+    <div class="text-center mb-5">
+        <h1 class="section-title">Search Results</h1>
+        @if (!string.IsNullOrEmpty(ViewBag.SearchTerm))
+        {
+            <p class="lead text-muted">
+                Results for "<strong>@ViewBag.SearchTerm</strong>" - @ViewBag.ResultsCount items found
+            </p>
+        }
+    </div>
+
+    <!-- Search Bar -->
+    <div class="row justify-content-center mb-5">
+        <div class="col-lg-6">
+            @using (Html.BeginForm("Search", "Home", FormMethod.Get, new { @class = "d-flex" }))
+            {
+                <input type="text" name="q" class="form-control search-box me-2" 
+                       placeholder="Search for food items..." 
+                       value="@ViewBag.SearchTerm" 
+                       autofocus>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-search"></i> Search
+                </button>
+            }
+        </div>
+    </div>
+
+    @if (Model.Any())
+    {
+        <!-- Filter and Sort Options -->
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="d-flex align-items-center">
+                    <label for="categoryFilter" class="form-label me-2">Filter by Category:</label>
+                    <select class="form-select" id="categoryFilter" onchange="filterByCategory()">
+                        <option value="">All Categories</option>
+                        @foreach (var category in Model.Select(m => m.Category).Distinct())
+                        {
+                            <option value="@category.CategoryId">@category.CategoryName</option>
+                        }
+                    </select>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="d-flex align-items-center">
+                    <label for="sortSelect" class="form-label me-2">Sort by:</label>
+                    <select class="form-select" id="sortSelect" onchange="sortItems()">
+                        <option value="">Default</option>
+                        <option value="name">Name (A-Z)</option>
+                        <option value="price-low">Price (Low to High)</option>
+                        <option value="price-high">Price (High to Low)</option>
+                        <option value="discount">Discount</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Search Results Grid -->
+        <div class="row" id="searchResultsContainer">
+            @foreach (var item in Model)
+            {
+                <div class="col-lg-4 col-md-6 mb-4 search-item" 
+                     data-category="@item.CategoryId"
+                     data-name="@item.FoodName.ToLower()" 
+                     data-price="@item.DiscountedPrice" 
+                     data-discount="@item.DiscountPercentage">
+                    <div class="card food-card h-100">
+                        @if (item.DiscountPercentage > 0)
+                        {
+                            <div class="discount-badge">@item.DiscountPercentage% OFF</div>
+                        }
+                        @if (!item.IsInStock)
+                        {
+                            <div class="position-absolute top-0 start-0 bg-danger text-white px-2 py-1 m-2 rounded">
+                                Out of Stock
+                            </div>
+                        }
+                        <img src="~/Images/FoodItems/@(item.FoodImage ?? "default.jpg")" 
+                             alt="@item.FoodName" 
+                             class="card-img-top">
+                        <div class="card-body d-flex flex-column">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h5 class="card-title">@item.FoodName</h5>
+                                <div class="text-end">
+                                    @if (item.IsVegetarian)
+                                    {
+                                        <span class="badge bg-success mb-1">Veg</span>
+                                    }
+                                    @if (item.IsSpicy)
+                                    {
+                                        <span class="badge bg-warning mb-1">Spicy</span>
+                                    }
+                                </div>
+                            </div>
+                            <p class="card-text text-muted flex-grow-1">@item.Description</p>
+                            <div class="mb-2">
+                                <small class="text-muted">
+                                    <i class="fas fa-tag me-1"></i>@item.Category.CategoryName
+                                </small>
+                            </div>
+                            <div class="mt-auto">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <div class="price-range">
+                                        @if (item.DiscountPercentage > 0)
+                                        {
+                                            <span class="text-decoration-line-through text-muted">$@item.Price</span>
+                                            <span class="fw-bold text-success">$@item.DiscountedPrice</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="fw-bold">$@item.Price</span>
+                                        }
+                                    </div>
+                                    <small class="text-muted">
+                                        <i class="fas fa-clock me-1"></i>@item.PreparationTime min
+                                    </small>
+                                </div>
+                                <div class="d-flex gap-2">
+                                    @Html.ActionLink("View Details", "FoodDetails", "Home", new { id = item.FoodItemId }, new { @class = "btn btn-outline-primary btn-sm flex-fill" })
+                                    @if (ViewBag.IsCustomer == true && item.IsInStock)
+                                    {
+                                        <button class="btn btn-primary btn-sm flex-fill" onclick="addToCart(@item.FoodItemId)">
+                                            <i class="fas fa-cart-plus me-1"></i>Add to Cart
+                                        </button>
+                                    }
+                                    else if (!item.IsInStock)
+                                    {
+                                        <button class="btn btn-secondary btn-sm flex-fill" disabled>
+                                            Out of Stock
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        @Html.ActionLink("Login to Order", "Login", "Account", new { returnUrl = Request.Url.PathAndQuery }, new { @class = "btn btn-primary btn-sm flex-fill" })
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- Pagination would go here if needed -->
+        <div class="text-center mt-4">
+            @Html.ActionLink("Browse All Menu", "Menu", "Home", null, new { @class = "btn btn-outline-primary" })
+        </div>
+    }
+    else
+    {
+        <!-- No Results -->
+        <div class="text-center py-5">
+            <i class="fas fa-search fa-4x text-muted mb-4"></i>
+            <h3 class="text-muted mb-3">No results found</h3>
+            @if (!string.IsNullOrEmpty(ViewBag.SearchTerm))
+            {
+                <p class="text-muted mb-4">
+                    We couldn't find any items matching "<strong>@ViewBag.SearchTerm</strong>".
+                    <br>Try searching with different keywords or browse our menu.
+                </p>
+            }
+            else
+            {
+                <p class="text-muted mb-4">Please enter a search term to find food items.</p>
+            }
+            
+            <div class="d-flex justify-content-center gap-3">
+                @Html.ActionLink("Browse Menu", "Menu", "Home", null, new { @class = "btn btn-primary" })
+                @Html.ActionLink("Go Home", "Index", "Home", null, new { @class = "btn btn-outline-primary" })
+            </div>
+        </div>
+
+        <!-- Search Suggestions -->
+        <div class="mt-5">
+            <h4 class="text-center mb-4">Popular Searches</h4>
+            <div class="text-center">
+                <div class="d-inline-flex flex-wrap gap-2">
+                    @Html.ActionLink("Pizza", "Search", "Home", new { q = "pizza" }, new { @class = "btn btn-outline-secondary btn-sm" })
+                    @Html.ActionLink("Chicken", "Search", "Home", new { q = "chicken" }, new { @class = "btn btn-outline-secondary btn-sm" })
+                    @Html.ActionLink("Vegetarian", "Search", "Home", new { q = "vegetarian" }, new { @class = "btn btn-outline-secondary btn-sm" })
+                    @Html.ActionLink("Dessert", "Search", "Home", new { q = "dessert" }, new { @class = "btn btn-outline-secondary btn-sm" })
+                    @Html.ActionLink("Spicy", "Search", "Home", new { q = "spicy" }, new { @class = "btn btn-outline-secondary btn-sm" })
+                    @Html.ActionLink("Pasta", "Search", "Home", new { q = "pasta" }, new { @class = "btn btn-outline-secondary btn-sm" })
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@section scripts {
+    <script>
+        function filterByCategory() {
+            const categoryFilter = document.getElementById('categoryFilter').value;
+            const items = document.querySelectorAll('.search-item');
+            
+            items.forEach(item => {
+                if (categoryFilter === '' || item.dataset.category === categoryFilter) {
+                    item.style.display = 'block';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+
+        function sortItems() {
+            const sortValue = document.getElementById('sortSelect').value;
+            const container = document.getElementById('searchResultsContainer');
+            const items = Array.from(container.getElementsByClassName('search-item'));
+            
+            items.sort((a, b) => {
+                switch(sortValue) {
+                    case 'name':
+                        return a.dataset.name.localeCompare(b.dataset.name);
+                    case 'price-low':
+                        return parseFloat(a.dataset.price) - parseFloat(b.dataset.price);
+                    case 'price-high':
+                        return parseFloat(b.dataset.price) - parseFloat(a.dataset.price);
+                    case 'discount':
+                        return parseFloat(b.dataset.discount) - parseFloat(a.dataset.discount);
+                    default:
+                        return 0;
+                }
+            });
+            
+            items.forEach(item => container.appendChild(item));
+        }
+
+        function addToCart(foodItemId) {
+            // Show loading state
+            event.target.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Adding...';
+            event.target.disabled = true;
+            
+            $.ajax({
+                url: '@Url.Action("AddToCart", "Customer")',
+                type: 'POST',
+                data: { 
+                    foodItemId: foodItemId,
+                    quantity: 1,
+                    __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+                },
+                success: function(response) {
+                    if (response.success) {
+                        // Update cart count
+                        updateCartCount(1);
+                        
+                        // Show success message
+                        showAlert('success', 'Item added to cart successfully!');
+                        
+                        // Reset button
+                        event.target.innerHTML = '<i class="fas fa-cart-plus me-1"></i>Add to Cart';
+                        event.target.disabled = false;
+                    } else {
+                        showAlert('danger', response.message || 'Failed to add item to cart');
+                        event.target.innerHTML = '<i class="fas fa-cart-plus me-1"></i>Add to Cart';
+                        event.target.disabled = false;
+                    }
+                },
+                error: function() {
+                    showAlert('danger', 'An error occurred. Please try again.');
+                    event.target.innerHTML = '<i class="fas fa-cart-plus me-1"></i>Add to Cart';
+                    event.target.disabled = false;
+                }
+            });
+        }
+
+        // Helper functions
+        function updateCartCount(change) {
+            const cartBadge = document.querySelector('.navbar .badge');
+            if (cartBadge) {
+                const currentCount = parseInt(cartBadge.textContent) || 0;
+                const newCount = Math.max(0, currentCount + change);
+                cartBadge.textContent = newCount;
+                if (newCount === 0) {
+                    cartBadge.style.display = 'none';
+                } else {
+                    cartBadge.style.display = 'inline';
+                }
+            }
+        }
+
+        function showAlert(type, message) {
+            const alertHtml = `
+                <div class="alert alert-${type} alert-dismissible fade show alert-custom" role="alert">
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'} me-2"></i>
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            `;
+            
+            $('main').prepend(alertHtml);
+            
+            setTimeout(() => {
+                $('.alert').fadeOut();
+            }, 3000);
+        }
+    </script>
+}

@@ -1,0 +1,218 @@
+@{
+    bool isLoggedIn = ViewBag.IsUserLoggedIn == true;
+    bool isCustomer = ViewBag.IsCustomer == true;
+    bool isAdmin = ViewBag.IsAdmin == true;
+}
+
+<!-- Enhanced TopBar based on your template -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark topbar-nav" role="navigation">
+    <div class="container-fluid">
+        <!-- Brand and toggle for mobile -->
+        <div class="navbar-header">
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#topbar-collapse" aria-controls="topbar-collapse" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <a class="navbar-brand" href="@Url.Action("Index", "Home")">
+                <i class="fas fa-utensils me-2"></i>Namma Veedu RGCET
+            </a>
+        </div>
+
+        <!-- Collapsible content -->
+        <div class="collapse navbar-collapse" id="topbar-collapse">
+            <!-- Left side navigation -->
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="@Url.Action("Index", "Home")">
+                        <i class="fas fa-home me-1"></i>Home
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="@Url.Action("Menu", "Home")">
+                        <i class="fas fa-utensils me-1"></i>Menu
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="@Url.Action("About", "Home")">
+                        <i class="fas fa-info-circle me-1"></i>About
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="@Url.Action("Contact", "Home")">
+                        <i class="fas fa-phone me-1"></i>Contact
+                    </a>
+                </li>
+                @if (isLoggedIn && isCustomer)
+                {
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="servicesDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-concierge-bell me-1"></i>Services
+                        </a>
+                        <ul class="dropdown-menu" aria-labelledby="servicesDropdown">
+                            <li><a class="dropdown-item" href="@Url.Action("Index", "Wallet")"><i class="fas fa-wallet me-2"></i>My Wallet</a></li>
+                            <li><a class="dropdown-item" href="@Url.Action("MyOrders", "Customer")"><i class="fas fa-box me-2"></i>My Orders</a></li>
+                            <li><a class="dropdown-item" href="@Url.Action("TrackOrder", "OrderTracking")"><i class="fas fa-shipping-fast me-2"></i>Track Order</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="@Url.Action("Index", "Referral")"><i class="fas fa-users me-2"></i>Refer & Earn</a></li>
+                        </ul>
+                    </li>
+                }
+            </ul>
+
+            <!-- Search form -->
+            <form class="d-flex me-3" role="search" action="@Url.Action("Search", "Home")" method="get">
+                <div class="input-group">
+                    <input class="form-control" type="search" name="q" placeholder="Search food items..." aria-label="Search">
+                    <button class="btn btn-outline-light" type="submit">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+            </form>
+
+            <!-- Right side navigation -->
+            <ul class="navbar-nav">
+                @if (isLoggedIn)
+                {
+                    if (isCustomer)
+                    {
+                        <li class="nav-item position-relative me-2">
+                            <a class="nav-link" href="@Url.Action("ViewCart", "Customer")" title="View Shopping Cart">
+                                <i class="fas fa-shopping-cart me-1"></i>Cart
+                                @if (ViewBag.CartCount != null && (int)ViewBag.CartCount > 0)
+                                {
+                                    <span class="cart-badge">@ViewBag.CartCount</span>
+                                }
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link wallet-balance" href="@Url.Action("Index", "Wallet")">
+                                <i class="fas fa-wallet text-success me-1"></i>
+                                <span class="badge bg-success">₹@(ViewBag.WalletBalance != null ? ((decimal)ViewBag.WalletBalance).ToString("F2") : "0.00")</span>
+                            </a>
+                        </li>
+                    }
+
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle user-dropdown" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <div class="user-avatar me-2">
+                                @(ViewBag.UserName?.ToString().Substring(0, 1).ToUpper() ?? "U")
+                            </div>
+                            <span>@ViewBag.UserName</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end user-menu" aria-labelledby="userDropdown">
+                            @if (isAdmin)
+                            {
+                                <!-- Admin Menu Items -->
+                                <li><a class="dropdown-item" href="@Url.Action("Dashboard", "Admin")" title="Admin Dashboard">
+                                    <i class="fas fa-tachometer-alt me-2"></i>Admin Dashboard
+                                </a></li>
+                                <li><hr class="dropdown-divider"></li>
+                            }
+                            else
+                            {
+                                <!-- Customer Menu Items -->
+                                <li><a class="dropdown-item" href="@Url.Action("Dashboard", "Customer")" title="My Dashboard">
+                                    <i class="fas fa-user me-2"></i>My Dashboard
+                                </a></li>
+                                <li><a class="dropdown-item" href="@Url.Action("MyOrders", "Customer")" title="View My Orders">
+                                    <i class="fas fa-box me-2"></i>My Orders
+                                </a></li>
+                                <li><hr class="dropdown-divider"></li>
+                            }
+
+                            <!-- Common Menu Items for All Users -->
+                            <li><a class="dropdown-item" href="@Url.Action("Profile", "Account")" title="Edit Profile">
+                                <i class="fas fa-user-edit me-2"></i>Profile
+                            </a></li>
+                            <li><a class="dropdown-item" href="@Url.Action("ChangePassword", "Account")" title="Change Password">
+                                <i class="fas fa-key me-2"></i>Change Password
+                            </a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item text-danger" href="@Url.Action("Logout", "Account")" title="Logout">
+                                <i class="fas fa-sign-out-alt me-2"></i>Logout
+                            </a></li>
+                        </ul>
+                    </li>
+                }
+                else
+                {
+                    <li class="nav-item">
+                        <span class="navbar-text me-3">Already have an account?</span>
+                    </li>
+                    <li class="nav-item">
+                        <button type="button" class="btn btn-outline-light nav-link" data-bs-toggle="modal" data-bs-target="#loginModal">
+                            <i class="fas fa-sign-in-alt me-1"></i><strong>Login</strong>
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <a href="@Url.Action("Register", "Account")" class="btn btn-success nav-link ms-2">
+                            <i class="fas fa-user-plus me-1"></i><strong>Sign Up</strong>
+                        </a>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Login Modal -->
+<div class="modal fade" id="loginModal" tabindex="-1" aria-labelledby="loginModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content login-modal">
+            <div class="modal-header login-modal-header">
+                <div class="w-100 text-center">
+                    <div class="login-modal-icon">
+                        <i class="fas fa-user-circle"></i>
+                    </div>
+                    <h4 class="modal-title" id="loginModalLabel">Welcome Back!</h4>
+                    <p class="login-modal-subtitle">Sign in to your account</p>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body login-modal-body">
+                @using (Html.BeginForm("Login", "Account", FormMethod.Post, new { @class = "login-modal-form", role = "form", id = "loginModalForm" }))
+                {
+                    @Html.AntiForgeryToken()
+
+                    <div class="form-floating mb-3">
+                        <input type="email" class="form-control" id="modalEmail" name="Email" placeholder="name@example.com" required>
+                        <label for="modalEmail"><i class="fas fa-envelope me-2"></i>Email address</label>
+                    </div>
+
+                    <div class="form-floating mb-3">
+                        <input type="password" class="form-control" id="modalPassword" name="Password" placeholder="Password" required>
+                        <label for="modalPassword"><i class="fas fa-lock me-2"></i>Password</label>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="RememberMe" id="modalRememberMe">
+                            <label class="form-check-label" for="modalRememberMe">
+                                Remember me
+                            </label>
+                        </div>
+                        <a href="@Url.Action("ForgotPassword", "Account")" class="forgot-password-link">
+                            Forgot password?
+                        </a>
+                    </div>
+
+                    <div class="d-grid mb-3">
+                        <button type="submit" class="btn btn-login-modal">
+                            <i class="fas fa-sign-in-alt me-2"></i>Sign In
+                        </button>
+                    </div>
+                }
+            </div>
+
+            <div class="modal-footer login-modal-footer">
+                <p class="text-center w-100 mb-0">
+                    Don't have an account?
+                    <a href="@Url.Action("Register", "Account")" class="register-link">
+                        <strong>Create Account</strong>
+                    </a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>

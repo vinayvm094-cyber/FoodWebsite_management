@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title - Admin Panel</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="~/Content/site.css" rel="stylesheet" />
+
+    @RenderSection("styles", required: false)
+</head>
+<body class="admin-body">
+    <div class="admin-wrapper">
+        <!-- Sidebar -->
+        <nav class="admin-sidebar">
+            <div class="sidebar-header p-3">
+                <h4 class="text-white mb-0">
+                    <i class="fas fa-utensils me-2"></i>
+                    Admin Panel
+                </h4>
+            </div>
+            
+            <div class="sidebar-menu">
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        @Html.ActionLink("Dashboard", "Dashboard", "Admin", null, new { @class = "nav-link" })
+                    </li>
+                    
+                    <!-- Orders Management -->
+                    <li class="nav-item">
+                        <a class="nav-link" data-bs-toggle="collapse" href="#ordersMenu" role="button">
+                            <i class="fas fa-shopping-bag me-2"></i>
+                            Orders Management
+                            <i class="fas fa-chevron-down ms-auto"></i>
+                        </a>
+                        <div class="collapse" id="ordersMenu">
+                            <ul class="nav flex-column ms-3">
+                                <li class="nav-item">
+                                    @Html.ActionLink("All Orders", "ManageOrders", "Admin", null, new { @class = "nav-link" })
+                                </li>
+                                <li class="nav-item">
+                                    @Html.ActionLink("Pending Orders", "ManageOrders", "Admin", new { status = "Pending" }, new { @class = "nav-link" })
+                                </li>
+                                <li class="nav-item">
+                                    @Html.ActionLink("Preparing Orders", "ManageOrders", "Admin", new { status = "Preparing" }, new { @class = "nav-link" })
+                                </li>
+                            </ul>
+                        </div>
+                    </li>
+                    
+                    <!-- Food Management -->
+                    <li class="nav-item">
+                        <a class="nav-link" data-bs-toggle="collapse" href="#foodMenu" role="button">
+                            <i class="fas fa-utensils me-2"></i>
+                            Food Management
+                            <i class="fas fa-chevron-down ms-auto"></i>
+                        </a>
+                        <div class="collapse" id="foodMenu">
+                            <ul class="nav flex-column ms-3">
+                                <li class="nav-item">
+                                    @Html.ActionLink("Manage Categories", "ManageCategories", "Admin", null, new { @class = "nav-link" })
+                                </li>
+                                <li class="nav-item">
+                                    @Html.ActionLink("Manage Food Items", "ManageFoodItems", "Admin", null, new { @class = "nav-link" })
+                                </li>
+                                <li class="nav-item">
+                                    @Html.ActionLink("Add Category", "CreateCategory", "Admin", null, new { @class = "nav-link" })
+                                </li>
+                                <li class="nav-item">
+                                    @Html.ActionLink("Add Food Item", "CreateFoodItem", "Admin", null, new { @class = "nav-link" })
+                                </li>
+                            </ul>
+                        </div>
+                    </li>
+                    
+                    <!-- Customer Management -->
+                    <li class="nav-item">
+                        @Html.ActionLink("Manage Customers", "ManageCustomers", "Admin", null, new { @class = "nav-link" })
+                    </li>
+                    
+                    <!-- Reports -->
+                    <li class="nav-item">
+                        <a class="nav-link" data-bs-toggle="collapse" href="#reportsMenu" role="button">
+                            <i class="fas fa-chart-bar me-2"></i>
+                            Reports & Analytics
+                            <i class="fas fa-chevron-down ms-auto"></i>
+                        </a>
+                        <div class="collapse" id="reportsMenu">
+                            <ul class="nav flex-column ms-3">
+                                <li class="nav-item">
+                                    @Html.ActionLink("Sales Reports", "SalesReports", "Admin", null, new { @class = "nav-link" })
+                                </li>
+                                <li class="nav-item">
+                                    @Html.ActionLink("Stock Management", "StockManagement", "Admin", null, new { @class = "nav-link" })
+                                </li>
+                            </ul>
+                        </div>
+                    </li>
+                    
+                    <!-- Admin Management -->
+                    <li class="nav-item">
+                        <a class="nav-link" data-bs-toggle="collapse" href="#adminMenu" role="button">
+                            <i class="fas fa-user-shield me-2"></i>
+                            Admin Management
+                            <i class="fas fa-chevron-down ms-auto"></i>
+                        </a>
+                        <div class="collapse" id="adminMenu">
+                            <ul class="nav flex-column ms-3">
+                                <li class="nav-item">
+                                    @Html.ActionLink("Manage Admins", "ManageAdmins", "Admin", null, new { @class = "nav-link" })
+                                </li>
+                                <li class="nav-item">
+                                    @Html.ActionLink("Create Admin", "CreateAdmin", "Admin", null, new { @class = "nav-link" })
+                                </li>
+                            </ul>
+                        </div>
+                    </li>
+
+                    <!-- Settings -->
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="alert('Settings feature coming soon!')">
+                            <i class="fas fa-cog me-2"></i>
+                            Settings
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            
+            <!-- Sidebar Footer -->
+            <div class="sidebar-footer p-3 mt-auto">
+                <div class="d-grid gap-2">
+                    @Html.ActionLink("Back to Website", "Index", "Home", null, new { @class = "btn btn-outline-light btn-sm" })
+                    @Html.ActionLink("Logout", "Logout", "Account", null, new { @class = "btn btn-danger btn-sm", onclick = "return confirmLogout();" })
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <div class="admin-content">
+            <!-- Top Navigation -->
+            <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+                <div class="container-fluid">
+                    <button class="btn btn-outline-secondary me-3" id="sidebarToggle">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    
+                    <div class="navbar-nav ms-auto">
+                        <!-- Live Notifications -->
+                        <div class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle position-relative" href="#" id="notificationsDropdown" role="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-bell" id="notificationIcon"></i>
+                                <span class="badge bg-danger position-absolute top-0 start-100 translate-middle rounded-pill" id="notificationBadge" style="display: none;">
+                                    0
+                                </span>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end notification-dropdown" style="width: 350px; max-height: 400px; overflow-y: auto;">
+                                <li class="dropdown-header d-flex justify-content-between align-items-center">
+                                    <span><i class="fas fa-bell me-2"></i>Live Notifications</span>
+                                    <div>
+                                        <button class="btn btn-sm btn-outline-secondary me-1" id="notificationSettings" title="Settings">
+                                            <i class="fas fa-cog"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-danger" id="clearAllNotifications" title="Clear All">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+                                <div id="notificationList" class="notification-list">
+                                    <li class="dropdown-item text-center text-muted py-3">
+                                        <i class="fas fa-bell-slash me-2"></i>No new notifications
+                                    </li>
+                                </div>
+                                <li><hr class="dropdown-divider"></li>
+                                <li class="dropdown-item text-center">
+                                    <div class="d-flex gap-2 justify-content-center">
+                                        @Html.ActionLink("All Orders", "ManageOrders", "Admin", null, new { @class = "btn btn-sm btn-primary" })
+                                        @Html.ActionLink("Dashboard", "Dashboard", "Admin", null, new { @class = "btn btn-sm btn-outline-secondary" })
+                                    </div>
+                                    <div class="d-flex gap-2 justify-content-center mt-2">
+                                        <button class="btn btn-sm btn-outline-success" onclick="notificationSystem.testNotification('order')">
+                                            <i class="fas fa-plus me-1"></i>Test Order
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-warning" onclick="notificationSystem.testNotification('stock')">
+                                            <i class="fas fa-exclamation me-1"></i>Test Stock
+                                        </button>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                        
+                        <!-- User Menu -->
+                        <div class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-user-circle me-1"></i>
+                                @ViewBag.UserName
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li>@Html.ActionLink("Profile", "Profile", "Account", null, new { @class = "dropdown-item" })</li>
+                                <li>@Html.ActionLink("Change Password", "ChangePassword", "Account", null, new { @class = "dropdown-item" })</li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>@Html.ActionLink("Logout", "Logout", "Account", null, new { @class = "dropdown-item text-danger" })</li>
+                            </ul>
+                        </div>
+
+                        <!-- Quick Logout Button -->
+                        <div class="nav-item ms-2">
+                            @Html.ActionLink("Logout", "Logout", "Account", null, new { @class = "btn btn-outline-danger btn-sm", onclick = "return confirmLogout();" })
+                        </div>
+                    </div>
+                </div>
+            </nav>
+
+            <!-- Page Content -->
+            <main class="admin-main">
+                <!-- Alert Messages -->
+                @if (TempData["SuccessMessage"] != null)
+                {
+                    <div class="alert alert-success alert-dismissible fade show alert-custom" role="alert">
+                        <i class="fas fa-check-circle me-2"></i>
+                        @TempData["SuccessMessage"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+                
+                @if (TempData["ErrorMessage"] != null)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show alert-custom" role="alert">
+                        <i class="fas fa-exclamation-circle me-2"></i>
+                        @TempData["ErrorMessage"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+                
+                @if (TempData["InfoMessage"] != null)
+                {
+                    <div class="alert alert-info alert-dismissible fade show alert-custom" role="alert">
+                        <i class="fas fa-info-circle me-2"></i>
+                        @TempData["InfoMessage"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    <script src="~/Scripts/jquery-3.6.0.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/Scripts/main.js"></script>
+    
+    <script>
+        // Sidebar toggle functionality
+        document.getElementById('sidebarToggle').addEventListener('click', function() {
+            document.querySelector('.admin-wrapper').classList.toggle('sidebar-collapsed');
+        });
+
+        // Auto-dismiss alerts
+        setTimeout(function() {
+            $('.alert').fadeOut();
+        }, 5000);
+    </script>
+    
+    @RenderSection("scripts", required: false)
+
+    <style>
+        .admin-body {
+            background-color: #f8f9fa;
+        }
+
+        .admin-wrapper {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .admin-sidebar {
+            width: 280px;
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s ease;
+        }
+
+        .admin-wrapper.sidebar-collapsed .admin-sidebar {
+            width: 80px;
+        }
+
+        .admin-wrapper.sidebar-collapsed .sidebar-header h4,
+        .admin-wrapper.sidebar-collapsed .nav-link span {
+            display: none;
+        }
+
+        .admin-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .admin-main {
+            flex: 1;
+            padding: 0;
+        }
+
+        .sidebar-menu {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .sidebar-menu .nav-link {
+            color: #ecf0f1;
+            padding: 12px 20px;
+            border-radius: 0;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+        }
+
+        .sidebar-menu .nav-link:hover,
+        .sidebar-menu .nav-link.active {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .sidebar-menu .nav-link i {
+            width: 20px;
+            text-align: center;
+        }
+
+        .sidebar-footer {
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Notification Styles */
+        .notification-dropdown {
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            border: none;
+        }
+
+        .notification-item {
+            padding: 12px 16px;
+            border-bottom: 1px solid #f0f0f0;
+            transition: background-color 0.2s;
+        }
+
+        .notification-item:hover {
+            background-color: #f8f9fa;
+        }
+
+        .notification-item.high {
+            border-left: 4px solid #dc3545;
+        }
+
+        .notification-item.medium {
+            border-left: 4px solid #ffc107;
+        }
+
+        .notification-item.low {
+            border-left: 4px solid #28a745;
+        }
+
+        .notification-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            color: white;
+        }
+
+        .notification-item.high .notification-icon {
+            background: linear-gradient(135deg, #dc3545, #c82333);
+        }
+
+        .notification-item.medium .notification-icon {
+            background: linear-gradient(135deg, #ffc107, #e0a800);
+        }
+
+        .notification-item.low .notification-icon {
+            background: linear-gradient(135deg, #28a745, #1e7e34);
+        }
+
+        .notification-title {
+            font-weight: 600;
+            font-size: 14px;
+            color: #333;
+            margin-bottom: 2px;
+        }
+
+        .notification-message {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 4px;
+        }
+
+        .notification-time {
+            font-size: 11px;
+            color: #999;
+        }
+
+        .notification-action {
+            margin-top: 8px;
+        }
+
+        /* Notification Badge Animation */
+        #notificationBadge {
+            animation: pulse 2s infinite;
+        }
+
+        @@keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        /* Bell Icon Animation */
+        .fa-shake {
+            animation: shake 0.5s ease-in-out;
+        }
+
+        @@keyframes shake {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-10deg); }
+            75% { transform: rotate(10deg); }
+        }
+
+        /* Toast Container */
+        .toast-container {
+            z-index: 1060;
+        }
+
+        /* Notification Settings Modal */
+        .modal-content {
+            border: none;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+
+        .form-check-input:checked {
+            background-color: #007bff;
+            border-color: #007bff;
+        }
+
+        /* Responsive Notification Dropdown */
+        @@media (max-width: 768px) {
+            .notification-dropdown {
+                width: 300px !important;
+                left: -250px !important;
+            }
+        }
+    </style>
+
+    <!-- Notification Settings Modal -->
+    <div class="modal fade" id="notificationSettingsModal" tabindex="-1" aria-labelledby="notificationSettingsModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="notificationSettingsModalLabel">
+                        <i class="fas fa-cog me-2"></i>Notification Settings
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" type="checkbox" id="enableNotifications" checked>
+                        <label class="form-check-label" for="enableNotifications">
+                            <i class="fas fa-bell me-2"></i>Enable Live Notifications
+                        </label>
+                    </div>
+
+                    <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" type="checkbox" id="enableSounds" checked>
+                        <label class="form-check-label" for="enableSounds">
+                            <i class="fas fa-volume-up me-2"></i>Enable Sound Alerts
+                        </label>
+                    </div>
+
+                    <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" type="checkbox" id="enableDesktopNotifications">
+                        <label class="form-check-label" for="enableDesktopNotifications">
+                            <i class="fas fa-desktop me-2"></i>Enable Desktop Notifications
+                        </label>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="notificationTypes" class="form-label">Notification Types</label>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="newOrderNotifications" checked>
+                            <label class="form-check-label" for="newOrderNotifications">
+                                New Orders
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="lowStockNotifications" checked>
+                            <label class="form-check-label" for="lowStockNotifications">
+                                Low Stock Alerts
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="customerNotifications">
+                            <label class="form-check-label" for="customerNotifications">
+                                Customer Activities
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="refreshInterval" class="form-label">Refresh Interval</label>
+                        <select class="form-select" id="refreshInterval">
+                            <option value="5000">5 seconds</option>
+                            <option value="10000" selected>10 seconds</option>
+                            <option value="30000">30 seconds</option>
+                            <option value="60000">1 minute</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="saveNotificationSettings">Save Settings</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function confirmLogout() {
+            return confirm('Are you sure you want to logout from the admin panel?');
+        }
+
+        // Live Notification System
+        class AdminNotificationSystem {
+            constructor() {
+                this.notifications = [];
+                this.settings = {
+                    enabled: true,
+                    sounds: true,
+                    desktop: false,
+                    newOrders: true,
+                    lowStock: true,
+                    customers: false,
+                    refreshInterval: 10000
+                };
+                this.refreshTimer = null;
+                this.lastOrderCount = 0;
+
+                this.init();
+            }
+
+            init() {
+                this.loadSettings();
+                this.bindEvents();
+                this.requestDesktopPermission();
+                this.startPolling();
+
+                // Simulate some initial notifications for demo
+                setTimeout(() => {
+                    this.simulateInitialNotifications();
+                }, 2000);
+            }
+
+            loadSettings() {
+                const saved = localStorage.getItem('adminNotificationSettings');
+                if (saved) {
+                    this.settings = { ...this.settings, ...JSON.parse(saved) };
+                }
+                this.updateSettingsUI();
+            }
+
+            saveSettings() {
+                localStorage.setItem('adminNotificationSettings', JSON.stringify(this.settings));
+            }
+
+            updateSettingsUI() {
+                document.getElementById('enableNotifications').checked = this.settings.enabled;
+                document.getElementById('enableSounds').checked = this.settings.sounds;
+                document.getElementById('enableDesktopNotifications').checked = this.settings.desktop;
+                document.getElementById('newOrderNotifications').checked = this.settings.newOrders;
+                document.getElementById('lowStockNotifications').checked = this.settings.lowStock;
+                document.getElementById('customerNotifications').checked = this.settings.customers;
+                document.getElementById('refreshInterval').value = this.settings.refreshInterval;
+            }
+
+            bindEvents() {
+                // Settings modal
+                document.getElementById('notificationSettings').addEventListener('click', () => {
+                    new bootstrap.Modal(document.getElementById('notificationSettingsModal')).show();
+                });
+
+                // Save settings
+                document.getElementById('saveNotificationSettings').addEventListener('click', () => {
+                    this.settings.enabled = document.getElementById('enableNotifications').checked;
+                    this.settings.sounds = document.getElementById('enableSounds').checked;
+                    this.settings.desktop = document.getElementById('enableDesktopNotifications').checked;
+                    this.settings.newOrders = document.getElementById('newOrderNotifications').checked;
+                    this.settings.lowStock = document.getElementById('lowStockNotifications').checked;
+                    this.settings.customers = document.getElementById('customerNotifications').checked;
+                    this.settings.refreshInterval = parseInt(document.getElementById('refreshInterval').value);
+
+                    this.saveSettings();
+                    this.restartPolling();
+
+                    bootstrap.Modal.getInstance(document.getElementById('notificationSettingsModal')).hide();
+                    this.showToast('Settings saved successfully!', 'success');
+                });
+
+                // Clear all notifications
+                document.getElementById('clearAllNotifications').addEventListener('click', () => {
+                    this.clearAllNotifications();
+                });
+            }
+
+            requestDesktopPermission() {
+                if ('Notification' in window && Notification.permission === 'default') {
+                    Notification.requestPermission();
+                }
+            }
+
+            startPolling() {
+                if (this.refreshTimer) {
+                    clearInterval(this.refreshTimer);
+                }
+
+                if (this.settings.enabled) {
+                    this.refreshTimer = setInterval(() => {
+                        this.checkForNewOrders();
+                    }, this.settings.refreshInterval);
+                }
+            }
+
+            restartPolling() {
+                this.startPolling();
+            }
+
+            checkForNewOrders() {
+                // Make AJAX call to check for real notifications
+                fetch('@Url.Action("CheckNotifications", "Admin")')
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success && data.notifications) {
+                            data.notifications.forEach(notification => {
+                                // Check if we already have this notification
+                                const exists = this.notifications.some(n =>
+                                    n.message === notification.message &&
+                                    Math.abs(new Date(n.time) - new Date(notification.time)) < 60000
+                                );
+
+                                if (!exists) {
+                                    this.addNotification({
+                                        ...notification,
+                                        time: new Date(notification.time)
+                                    });
+                                }
+                            });
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error checking notifications:', error);
+                        // Fallback to simulation if API fails
+                        if (Math.random() < 0.1) {
+                            this.simulateNewOrder();
+                        }
+                        if (Math.random() < 0.05) {
+                            this.simulateLowStockAlert();
+                        }
+                    });
+            }
+
+            simulateInitialNotifications() {
+                // Load initial notifications from server
+                this.checkForNewOrders();
+
+                // Also update dashboard stats if we're on dashboard page
+                this.updateDashboardStats();
+            }
+
+            updateDashboardStats() {
+                // Only update if we're on the dashboard page
+                if (window.location.pathname.includes('Dashboard')) {
+                    fetch('@Url.Action("GetNotificationStats", "Admin")')
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data.success && data.stats) {
+                                this.updateDashboardElements(data.stats);
+                            }
+                        })
+                        .catch(error => {
+                            console.error('Error updating dashboard stats:', error);
+                        });
+                }
+            }
+
+            updateDashboardElements(stats) {
+                // Update dashboard elements if they exist
+                const elements = {
+                    'pending-orders': stats.pendingOrders,
+                    'preparing-orders': stats.preparingOrders,
+                    'low-stock-count': stats.lowStockItems,
+                    'today-orders': stats.todayOrders,
+                    'total-customers': stats.totalCustomers
+                };
+
+                Object.keys(elements).forEach(id => {
+                    const element = document.getElementById(id);
+                    if (element) {
+                        element.textContent = elements[id];
+                    }
+                });
+            }
+
+            simulateNewOrder() {
+                const orderNumber = 'ORD-2024-' + String(Math.floor(Math.random() * 1000)).padStart(3, '0');
+                const customers = ['John Doe', 'Jane Smith', 'Mike Johnson', 'Sarah Wilson', 'David Brown'];
+                const customer = customers[Math.floor(Math.random() * customers.length)];
+
+                this.addNotification({
+                    type: 'order',
+                    title: 'New Order Received!',
+                    message: `Order ${orderNumber} from ${customer}`,
+                    time: new Date(),
+                    priority: 'high',
+                    action: {
+                        text: 'View Order',
+                        url: '@Url.Action("ManageOrders", "Admin")'
+                    }
+                });
+            }
+
+            simulateLowStockAlert() {
+                const items = ['Margherita Pizza', 'Chicken Burger', 'Caesar Salad', 'Pasta Carbonara'];
+                const item = items[Math.floor(Math.random() * items.length)];
+
+                this.addNotification({
+                    type: 'stock',
+                    title: 'Low Stock Alert',
+                    message: `${item} is running low (${Math.floor(Math.random() * 5) + 1} left)`,
+                    time: new Date(),
+                    priority: 'medium',
+                    action: {
+                        text: 'Manage Stock',
+                        url: '@Url.Action("StockManagement", "Admin")'
+                    }
+                });
+            }
+
+            addNotification(notification) {
+                if (!this.settings.enabled) return;
+
+                // Check notification type settings
+                if (notification.type === 'order' && !this.settings.newOrders) return;
+                if (notification.type === 'stock' && !this.settings.lowStock) return;
+                if (notification.type === 'customer' && !this.settings.customers) return;
+
+                notification.id = Date.now() + Math.random();
+                this.notifications.unshift(notification);
+
+                // Keep only last 20 notifications
+                if (this.notifications.length > 20) {
+                    this.notifications = this.notifications.slice(0, 20);
+                }
+
+                this.updateNotificationUI();
+                this.playNotificationSound();
+                this.showDesktopNotification(notification);
+                this.animateNotificationIcon();
+            }
+
+            updateNotificationUI() {
+                const badge = document.getElementById('notificationBadge');
+                const list = document.getElementById('notificationList');
+
+                if (this.notifications.length > 0) {
+                    badge.textContent = this.notifications.length;
+                    badge.style.display = 'block';
+
+                    list.innerHTML = this.notifications.map(notification => `
+                        <li class="dropdown-item notification-item ${notification.priority}" data-id="${notification.id}">
+                            <div class="d-flex align-items-start">
+                                <div class="notification-icon me-2">
+                                    <i class="fas fa-${this.getNotificationIcon(notification.type)}"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <div class="notification-title">${notification.title}</div>
+                                    <div class="notification-message">${notification.message}</div>
+                                    <div class="notification-time">${this.formatTime(notification.time)}</div>
+                                    ${notification.action ? `
+                                        <div class="notification-action mt-1">
+                                            <a href="${notification.action.url}" class="btn btn-sm btn-outline-primary">
+                                                ${notification.action.text}
+                                            </a>
+                                        </div>
+                                    ` : ''}
+                                </div>
+                                <button class="btn btn-sm btn-outline-danger ms-2" onclick="notificationSystem.removeNotification('${notification.id}')">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                        </li>
+                    `).join('');
+                } else {
+                    badge.style.display = 'none';
+                    list.innerHTML = `
+                        <li class="dropdown-item text-center text-muted py-3">
+                            <i class="fas fa-bell-slash me-2"></i>No new notifications
+                        </li>
+                    `;
+                }
+            }
+
+            getNotificationIcon(type) {
+                switch (type) {
+                    case 'order': return 'shopping-bag';
+                    case 'stock': return 'exclamation-triangle';
+                    case 'customer': return 'user';
+                    default: return 'bell';
+                }
+            }
+
+            formatTime(time) {
+                const now = new Date();
+                const diff = now - time;
+
+                if (diff < 60000) return 'Just now';
+                if (diff < 3600000) return `${Math.floor(diff / 60000)}m ago`;
+                if (diff < 86400000) return `${Math.floor(diff / 3600000)}h ago`;
+                return time.toLocaleDateString();
+            }
+
+            playNotificationSound() {
+                if (!this.settings.sounds) return;
+
+                try {
+                    // Create different sounds for different notification types
+                    const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+
+                    // Create a simple beep sound
+                    const oscillator = audioContext.createOscillator();
+                    const gainNode = audioContext.createGain();
+
+                    oscillator.connect(gainNode);
+                    gainNode.connect(audioContext.destination);
+
+                    oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
+                    oscillator.frequency.setValueAtTime(600, audioContext.currentTime + 0.1);
+
+                    gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+
+                    oscillator.start(audioContext.currentTime);
+                    oscillator.stop(audioContext.currentTime + 0.3);
+                } catch (error) {
+                    // Fallback to simple audio element
+                    const audio = new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBSuBzvLZiTYIG2m98OScTgwOUarm7blmGgU7k9n1unEiBC13yO/eizEIHWq+8+OWT');
+                    audio.volume = 0.3;
+                    audio.play().catch(() => {}); // Ignore errors if audio fails
+                }
+            }
+
+            showDesktopNotification(notification) {
+                if (!this.settings.desktop || !('Notification' in window) || Notification.permission !== 'granted') return;
+
+                new Notification(notification.title, {
+                    body: notification.message,
+                    icon: '/Images/logo.png', // Add your logo path
+                    tag: notification.id
+                });
+            }
+
+            animateNotificationIcon() {
+                const icon = document.getElementById('notificationIcon');
+                icon.classList.add('fa-shake');
+                setTimeout(() => {
+                    icon.classList.remove('fa-shake');
+                }, 1000);
+            }
+
+            removeNotification(id) {
+                this.notifications = this.notifications.filter(n => n.id != id);
+                this.updateNotificationUI();
+            }
+
+            clearAllNotifications() {
+                if (confirm('Are you sure you want to clear all notifications?')) {
+                    this.notifications = [];
+                    this.updateNotificationUI();
+                    this.showToast('All notifications cleared', 'info');
+                }
+            }
+
+            showToast(message, type = 'info') {
+                // Create toast element
+                const toast = document.createElement('div');
+                toast.className = `toast align-items-center text-white bg-${type} border-0`;
+                toast.setAttribute('role', 'alert');
+                toast.innerHTML = `
+                    <div class="d-flex">
+                        <div class="toast-body">${message}</div>
+                        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                    </div>
+                `;
+
+                // Add to page
+                let toastContainer = document.getElementById('toastContainer');
+                if (!toastContainer) {
+                    toastContainer = document.createElement('div');
+                    toastContainer.id = 'toastContainer';
+                    toastContainer.className = 'toast-container position-fixed bottom-0 end-0 p-3';
+                    document.body.appendChild(toastContainer);
+                }
+
+                toastContainer.appendChild(toast);
+
+                // Show toast
+                const bsToast = new bootstrap.Toast(toast);
+                bsToast.show();
+
+                // Remove after hidden
+                toast.addEventListener('hidden.bs.toast', () => {
+                    toast.remove();
+                });
+            }
+
+            testNotification(type) {
+                if (type === 'order') {
+                    this.simulateNewOrder();
+                } else if (type === 'stock') {
+                    this.simulateLowStockAlert();
+                }
+                this.showToast(`Test ${type} notification sent!`, 'info');
+            }
+        }
+
+        // Initialize notification system when page loads
+        let notificationSystem;
+        document.addEventListener('DOMContentLoaded', function() {
+            notificationSystem = new AdminNotificationSystem();
+        });
+    </script>
+</body>
+</html>

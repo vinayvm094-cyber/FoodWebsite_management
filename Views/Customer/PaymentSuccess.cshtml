@@ -1,0 +1,285 @@
+@model NammaVeeduRGCET.Models.PaymentProcessViewModel
+@{
+    ViewBag.Title = "Payment Success";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-lg">
+                <div class="card-body text-center py-5">
+                    @if (Model.IsSuccess)
+                    {
+                        <!-- Success State -->
+                        <div class="success-animation mb-4">
+                            <i class="fas fa-check-circle text-success" style="font-size: 4rem;"></i>
+                        </div>
+                        
+                        <h2 class="text-success mb-3">Payment Successful!</h2>
+                        <p class="text-muted mb-4">@Model.StatusMessage</p>
+                        
+                        <div class="payment-details bg-light rounded p-4 mb-4">
+                            <div class="row text-start">
+                                <div class="col-6">
+                                    <strong>Order Number:</strong>
+                                </div>
+                                <div class="col-6">
+                                    @Model.OrderNumber
+                                </div>
+                            </div>
+                            <hr class="my-2">
+                            <div class="row text-start">
+                                <div class="col-6">
+                                    <strong>Transaction ID:</strong>
+                                </div>
+                                <div class="col-6">
+                                    <code>@Model.TransactionId</code>
+                                </div>
+                            </div>
+                            <hr class="my-2">
+                            <div class="row text-start">
+                                <div class="col-6">
+                                    <strong>Payment Method:</strong>
+                                </div>
+                                <div class="col-6">
+                                    @Model.PaymentMethod
+                                </div>
+                            </div>
+                            <hr class="my-2">
+                            <div class="row text-start">
+                                <div class="col-6">
+                                    <strong>Amount Paid:</strong>
+                                </div>
+                                <div class="col-6">
+                                    <span class="text-success fw-bold">₹@Model.Amount.ToString("F2")</span>
+                                </div>
+                            </div>
+                            <hr class="my-2">
+                            <div class="row text-start">
+                                <div class="col-6">
+                                    <strong>Payment Date:</strong>
+                                </div>
+                                <div class="col-6">
+                                    @Model.PaymentDate.ToString("MMM dd, yyyy hh:mm tt")
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="alert alert-success">
+                            <i class="fas fa-info-circle me-2"></i>
+                            <strong>What's Next?</strong> Your order is being prepared. You'll receive updates via SMS and email.
+                        </div>
+                    }
+                    else
+                    {
+                        <!-- Processing State -->
+                        <div class="processing-animation mb-4">
+                            <i class="fas fa-clock text-warning" style="font-size: 4rem;"></i>
+                        </div>
+                        
+                        <h2 class="text-warning mb-3">Payment Processing</h2>
+                        <p class="text-muted mb-4">@Model.StatusMessage</p>
+                        
+                        <div class="payment-details bg-light rounded p-4 mb-4">
+                            <div class="row text-start">
+                                <div class="col-6">
+                                    <strong>Order Number:</strong>
+                                </div>
+                                <div class="col-6">
+                                    @Model.OrderNumber
+                                </div>
+                            </div>
+                            <hr class="my-2">
+                            <div class="row text-start">
+                                <div class="col-6">
+                                    <strong>Payment Status:</strong>
+                                </div>
+                                <div class="col-6">
+                                    <span class="badge bg-warning">@Model.PaymentStatus</span>
+                                </div>
+                            </div>
+                            <hr class="my-2">
+                            <div class="row text-start">
+                                <div class="col-6">
+                                    <strong>Amount:</strong>
+                                </div>
+                                <div class="col-6">
+                                    ₹@Model.Amount.ToString("F2")
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i>
+                            <strong>Please Note:</strong> Your payment is being processed. You'll be notified once it's completed.
+                        </div>
+                    }
+                    
+                    <!-- Action Buttons -->
+                    <div class="d-flex flex-column flex-sm-row gap-3 justify-content-center mt-4">
+                        @if (Model.IsSuccess)
+                        {
+                            <a href="@Url.Action("PaymentReceipt", "Customer", new { id = Model.PaymentId })" class="btn btn-outline-primary">
+                                <i class="fas fa-receipt me-2"></i>View Receipt
+                            </a>
+                            <a href="@Url.Action("OrderDetails", "Customer", new { id = Model.OrderId })" class="btn btn-primary">
+                                <i class="fas fa-eye me-2"></i>View Order
+                            </a>
+                        }
+                        else
+                        {
+                            <a href="@Url.Action("OrderDetails", "Customer", new { id = Model.OrderId })" class="btn btn-outline-primary">
+                                <i class="fas fa-eye me-2"></i>View Order
+                            </a>
+                        }
+                        <a href="@Url.Action("MyOrders", "Customer")" class="btn btn-outline-secondary">
+                            <i class="fas fa-list me-2"></i>My Orders
+                        </a>
+                        <a href="@Url.Action("Dashboard", "Customer")" class="btn btn-outline-success">
+                            <i class="fas fa-home me-2"></i>Dashboard
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Additional Information -->
+            <div class="card mt-4">
+                <div class="card-body">
+                    <h6 class="card-title">
+                        <i class="fas fa-question-circle text-info me-2"></i>Need Help?
+                    </h6>
+                    <p class="card-text text-muted">
+                        If you have any questions about your payment or order, please contact our customer support.
+                    </p>
+                    <div class="d-flex gap-3">
+                        <a href="@Url.Action("Contact", "Home")" class="btn btn-sm btn-outline-info">
+                            <i class="fas fa-phone me-1"></i>Contact Support
+                        </a>
+                        <a href="mailto:support@foodhub.com" class="btn btn-sm btn-outline-info">
+                            <i class="fas fa-envelope me-1"></i>Email Us
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section styles {
+    <style>
+        .success-animation {
+            animation: successPulse 2s ease-in-out infinite;
+        }
+        
+        .processing-animation {
+            animation: processingPulse 1.5s ease-in-out infinite;
+        }
+        
+        @@keyframes successPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        @@keyframes processingPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+        
+        .card {
+            border-radius: 15px;
+        }
+        
+        .payment-details {
+            border: 1px solid #e9ecef;
+        }
+        
+        .payment-details .row {
+            margin-bottom: 0;
+        }
+        
+        .payment-details hr {
+            margin: 8px 0;
+            opacity: 0.3;
+        }
+        
+        code {
+            background-color: #f8f9fa;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.9em;
+        }
+        
+        .btn {
+            border-radius: 8px;
+            padding: 10px 20px;
+        }
+        
+        .alert {
+            border-radius: 8px;
+            border: none;
+        }
+        
+        @@media (max-width: 576px) {
+            .d-flex.flex-column.flex-sm-row {
+                flex-direction: column !important;
+            }
+
+            .d-flex.flex-column.flex-sm-row .btn {
+                margin-bottom: 10px;
+            }
+        }
+    </style>
+}
+
+@section scripts {
+    <script>
+        $(document).ready(function() {
+            // Auto-refresh for processing payments
+            @if (!Model.IsSuccess && Model.PaymentStatus == "Processing")
+            {
+                <text>
+                setTimeout(function() {
+                    location.reload();
+                }, 30000); // Refresh every 30 seconds
+                </text>
+            }
+            
+            // Confetti animation for successful payments
+            @if (Model.IsSuccess)
+            {
+                <text>
+                // Simple confetti effect
+                function createConfetti() {
+                    const colors = ['#ff6b6b', '#4ecdc4', '#45b7d1', '#96ceb4', '#ffeaa7'];
+                    for (let i = 0; i < 50; i++) {
+                        const confetti = $('<div class="confetti"></div>');
+                        confetti.css({
+                            position: 'fixed',
+                            left: Math.random() * 100 + '%',
+                            top: '-10px',
+                            width: '10px',
+                            height: '10px',
+                            backgroundColor: colors[Math.floor(Math.random() * colors.length)],
+                            zIndex: 9999,
+                            pointerEvents: 'none'
+                        });
+                        
+                        $('body').append(confetti);
+                        
+                        confetti.animate({
+                            top: $(window).height() + 'px',
+                            left: (Math.random() * 100) + '%'
+                        }, Math.random() * 3000 + 2000, function() {
+                            $(this).remove();
+                        });
+                    }
+                }
+                
+                // Trigger confetti after a short delay
+                setTimeout(createConfetti, 500);
+                </text>
+            }
+        });
+    </script>
+}

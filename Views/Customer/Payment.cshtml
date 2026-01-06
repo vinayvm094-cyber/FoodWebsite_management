@@ -1,0 +1,374 @@
+@model NammaVeeduRGCET.Models.PaymentViewModel
+@{
+    ViewBag.Title = "Payment";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Order Summary -->
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-receipt me-2"></i>Order Summary
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Order Number:</strong> @Model.OrderNumber</p>
+                            <p><strong>Customer:</strong> @Model.CustomerName</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Email:</strong> @Model.CustomerEmail</p>
+                            <p><strong>Phone:</strong> @Model.CustomerPhone</p>
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Total Amount:</h5>
+                        <h4 class="text-success mb-0">₹@Model.TotalAmount.ToString("F2")</h4>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payment Form -->
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-credit-card me-2"></i>Payment Details
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form id="paymentForm">
+                        @Html.AntiForgeryToken()
+                        @Html.HiddenFor(m => m.OrderId)
+                        @Html.HiddenFor(m => m.OrderNumber)
+                        @Html.HiddenFor(m => m.TotalAmount)
+                        @Html.HiddenFor(m => m.CustomerName)
+                        @Html.HiddenFor(m => m.CustomerEmail)
+                        @Html.HiddenFor(m => m.CustomerPhone)
+
+                        <!-- Payment Method Selection -->
+                        <div class="mb-4">
+                            <label class="form-label">Select Payment Method</label>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="form-check payment-method-card">
+                                        <input class="form-check-input" type="radio" name="PaymentMethod" id="creditCard" value="Credit Card">
+                                        <label class="form-check-label w-100" for="creditCard">
+                                            <div class="text-center p-3">
+                                                <i class="fas fa-credit-card fa-2x text-primary mb-2"></i>
+                                                <div>Credit Card</div>
+                                            </div>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-check payment-method-card">
+                                        <input class="form-check-input" type="radio" name="PaymentMethod" id="debitCard" value="Debit Card">
+                                        <label class="form-check-label w-100" for="debitCard">
+                                            <div class="text-center p-3">
+                                                <i class="fas fa-credit-card fa-2x text-info mb-2"></i>
+                                                <div>Debit Card</div>
+                                            </div>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-check payment-method-card">
+                                        <input class="form-check-input" type="radio" name="PaymentMethod" id="upi" value="UPI">
+                                        <label class="form-check-label w-100" for="upi">
+                                            <div class="text-center p-3">
+                                                <i class="fas fa-mobile-alt fa-2x text-success mb-2"></i>
+                                                <div>UPI</div>
+                                            </div>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row mt-3">
+                                <div class="col-md-4">
+                                    <div class="form-check payment-method-card">
+                                        <input class="form-check-input" type="radio" name="PaymentMethod" id="netBanking" value="Net Banking">
+                                        <label class="form-check-label w-100" for="netBanking">
+                                            <div class="text-center p-3">
+                                                <i class="fas fa-university fa-2x text-warning mb-2"></i>
+                                                <div>Net Banking</div>
+                                            </div>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-check payment-method-card">
+                                        <input class="form-check-input" type="radio" name="PaymentMethod" id="cod" value="Cash on Delivery">
+                                        <label class="form-check-label w-100" for="cod">
+                                            <div class="text-center p-3">
+                                                <i class="fas fa-money-bill-wave fa-2x text-secondary mb-2"></i>
+                                                <div>Cash on Delivery</div>
+                                            </div>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card Payment Details -->
+                        <div id="cardDetails" class="payment-details" style="display: none;">
+                            <h6 class="text-primary mb-3">Card Details</h6>
+                            <div class="row">
+                                <div class="col-md-12 mb-3">
+                                    <label for="cardNumber" class="form-label">Card Number</label>
+                                    <input type="text" class="form-control" id="cardNumber" name="CardNumber" placeholder="1234 5678 9012 3456" maxlength="19">
+                                </div>
+                                <div class="col-md-12 mb-3">
+                                    <label for="cardHolderName" class="form-label">Cardholder Name</label>
+                                    <input type="text" class="form-control" id="cardHolderName" name="CardHolderName" placeholder="John Doe">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label for="expiryMonth" class="form-label">Month</label>
+                                    <select class="form-select" id="expiryMonth" name="ExpiryMonth">
+                                        <option value="">MM</option>
+                                        @for (int i = 1; i <= 12; i++)
+                                        {
+                                            <option value="@i.ToString("D2")">@i.ToString("D2")</option>
+                                        }
+                                    </select>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label for="expiryYear" class="form-label">Year</label>
+                                    <select class="form-select" id="expiryYear" name="ExpiryYear">
+                                        <option value="">YYYY</option>
+                                        @for (int i = DateTime.Now.Year; i <= DateTime.Now.Year + 10; i++)
+                                        {
+                                            <option value="@i">@i</option>
+                                        }
+                                    </select>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label for="cvv" class="form-label">CVV</label>
+                                    <input type="text" class="form-control" id="cvv" name="CVV" placeholder="123" maxlength="4">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- UPI Payment Details -->
+                        <div id="upiDetails" class="payment-details" style="display: none;">
+                            <h6 class="text-success mb-3">UPI Details</h6>
+                            <div class="mb-3">
+                                <label for="upiId" class="form-label">UPI ID</label>
+                                <input type="text" class="form-control" id="upiId" name="UpiId" placeholder="Enter your UPI ID (e.g., name-paytm)">
+                            </div>
+                        </div>
+
+                        <!-- Net Banking Details -->
+                        <div id="netBankingDetails" class="payment-details" style="display: none;">
+                            <h6 class="text-warning mb-3">Select Your Bank</h6>
+                            <div class="mb-3">
+                                <select class="form-select" name="BankName">
+                                    <option value="">Select Bank</option>
+                                    <option value="SBI">State Bank of India</option>
+                                    <option value="HDFC">HDFC Bank</option>
+                                    <option value="ICICI">ICICI Bank</option>
+                                    <option value="AXIS">Axis Bank</option>
+                                    <option value="PNB">Punjab National Bank</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Cash on Delivery Info -->
+                        <div id="codDetails" class="payment-details" style="display: none;">
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle me-2"></i>
+                                <strong>Cash on Delivery:</strong> You can pay in cash when your order is delivered to your doorstep.
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="d-flex justify-content-between mt-4">
+                            <a href="@Url.Action("MyOrders", "Customer")" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>Back to Orders
+                            </a>
+                            <button type="submit" class="btn btn-success btn-lg" id="payButton" disabled>
+                                <i class="fas fa-lock me-2"></i>Pay ₹@Model.TotalAmount.ToString("F2")
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Processing Modal -->
+<div class="modal fade" id="processingModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-body text-center py-4">
+                <div class="spinner-border text-primary mb-3" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <h5>Processing Payment...</h5>
+                <p class="text-muted">Please wait while we process your payment. Do not refresh or close this page.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section styles {
+    <style>
+        .payment-method-card {
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .payment-method-card:hover {
+            border-color: #007bff;
+            box-shadow: 0 2px 8px rgba(0,123,255,0.2);
+        }
+        
+        .payment-method-card input[type="radio"]:checked + label {
+            border-color: #007bff;
+            background-color: #f8f9ff;
+        }
+        
+        .payment-method-card input[type="radio"] {
+            display: none;
+        }
+        
+        .payment-details {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        
+        .card {
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            border: none;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: #28a745;
+            box-shadow: 0 0 0 0.2rem rgba(40,167,69,0.25);
+        }
+    </style>
+}
+
+@section scripts {
+    <script>
+        $(document).ready(function() {
+            // Set UPI placeholder dynamically to avoid Razor parsing issues
+            $('#upiId').attr('placeholder', 'yourname' + String.fromCharCode(64) + 'paytm');
+
+            // Payment method selection
+            $('input[name="PaymentMethod"]').change(function() {
+                $('.payment-details').hide();
+                $('#payButton').prop('disabled', false);
+                
+                var method = $(this).val().toLowerCase();
+                if (method.includes('card')) {
+                    $('#cardDetails').show();
+                } else if (method === 'upi') {
+                    $('#upiDetails').show();
+                } else if (method === 'net banking') {
+                    $('#netBankingDetails').show();
+                } else if (method === 'cash on delivery') {
+                    $('#codDetails').show();
+                }
+            });
+
+            // Card number formatting
+            $('#cardNumber').on('input', function() {
+                var value = $(this).val().replace(/\s/g, '').replace(/[^0-9]/gi, '');
+                var formattedValue = value.match(/.{1,4}/g)?.join(' ') || value;
+                $(this).val(formattedValue);
+            });
+
+            // Form submission
+            $('#paymentForm').submit(function(e) {
+                e.preventDefault();
+                
+                var selectedMethod = $('input[name="PaymentMethod"]:checked').val();
+                if (!selectedMethod) {
+                    alert('Please select a payment method.');
+                    return;
+                }
+
+                // Validate based on payment method
+                if (selectedMethod.toLowerCase().includes('card')) {
+                    if (!validateCardDetails()) return;
+                } else if (selectedMethod === 'UPI') {
+                    if (!validateUpiDetails()) return;
+                }
+
+                // Show processing modal
+                $('#processingModal').modal('show');
+
+                // Submit payment
+                $.ajax({
+                    url: '@Url.Action("ProcessPayment", "Customer")',
+                    type: 'POST',
+                    data: $(this).serialize(),
+                    success: function(response) {
+                        $('#processingModal').modal('hide');
+                        
+                        if (response.success) {
+                            if (response.redirectUrl) {
+                                window.location.href = response.redirectUrl;
+                            } else {
+                                alert(response.message);
+                                window.location.href = '@Url.Action("MyOrders", "Customer")';
+                            }
+                        } else {
+                            alert('Payment failed: ' + response.message);
+                        }
+                    },
+                    error: function() {
+                        $('#processingModal').modal('hide');
+                        alert('Payment processing failed. Please try again.');
+                    }
+                });
+            });
+
+            function validateCardDetails() {
+                var cardNumber = $('#cardNumber').val().replace(/\s/g, '');
+                var cardHolder = $('#cardHolderName').val();
+                var month = $('#expiryMonth').val();
+                var year = $('#expiryYear').val();
+                var cvv = $('#cvv').val();
+
+                if (!cardNumber || cardNumber.length < 13) {
+                    alert('Please enter a valid card number.');
+                    return false;
+                }
+                if (!cardHolder) {
+                    alert('Please enter cardholder name.');
+                    return false;
+                }
+                if (!month || !year) {
+                    alert('Please select expiry date.');
+                    return false;
+                }
+                if (!cvv || cvv.length < 3) {
+                    alert('Please enter a valid CVV.');
+                    return false;
+                }
+                return true;
+            }
+
+            function validateUpiDetails() {
+                var upiId = $('#upiId').val();
+                var atSymbol = String.fromCharCode(64); // at symbol
+                if (!upiId || upiId.indexOf(atSymbol) === -1) {
+                    alert('Please enter a valid UPI ID.');
+                    return false;
+                }
+                return true;
+            }
+        });
+    </script>
+}

@@ -1,0 +1,340 @@
+@model NammaVeeduRGCET.Models.FoodItem
+@{
+    ViewBag.Title = Model.FoodName;
+}
+
+@Html.AntiForgeryToken()
+
+<div class="container py-5">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item">@Html.ActionLink("Home", "Index", "Home")</li>
+            <li class="breadcrumb-item">@Html.ActionLink("Menu", "Menu", "Home")</li>
+            <li class="breadcrumb-item">@Html.ActionLink(Model.Category.CategoryName, "Menu", "Home", new { categoryId = Model.CategoryId }, null)</li>
+            <li class="breadcrumb-item active" aria-current="page">@Model.FoodName</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <!-- Food Image -->
+        <div class="col-lg-6 mb-4">
+            <div class="position-relative">
+                @if (Model.DiscountPercentage > 0)
+                {
+                    <div class="discount-badge">@Model.DiscountPercentage% OFF</div>
+                }
+                @if (!Model.IsInStock)
+                {
+                    <div class="position-absolute top-0 start-0 bg-danger text-white px-3 py-2 m-3 rounded">
+                        <i class="fas fa-times-circle me-1"></i>Out of Stock
+                    </div>
+                }
+                <img src="@(Model.FoodImage != null && Model.FoodImage.StartsWith("http") ? Model.FoodImage : Url.Content("~/Images/FoodItems/" + (Model.FoodImage ?? "default.jpg")))"
+                     alt="@Model.FoodName"
+                     class="img-fluid rounded shadow-lg w-100 food-image"
+                     style="height: 400px; object-fit: cover;"
+                     loading="lazy"
+                     onload="this.classList.remove('loading')"
+                     onerror="handleImageError(this, 'large')">
+            </div>
+        </div>
+
+        <!-- Food Details -->
+        <div class="col-lg-6">
+            <div class="mb-3">
+                <h1 class="display-5 fw-bold">@Model.FoodName</h1>
+                <div class="mb-3">
+                    @if (Model.IsVegetarian)
+                    {
+                        <span class="badge bg-success me-2"><i class="fas fa-leaf me-1"></i>Vegetarian</span>
+                    }
+                    @if (Model.IsSpicy)
+                    {
+                        <span class="badge bg-warning me-2"><i class="fas fa-fire me-1"></i>Spicy</span>
+                    }
+                    <span class="badge bg-info"><i class="fas fa-tag me-1"></i>@Model.Category.CategoryName</span>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <p class="lead text-muted">@Model.Description</p>
+            </div>
+
+            <!-- Price -->
+            <div class="mb-4">
+                <div class="d-flex align-items-center">
+                    @if (Model.DiscountPercentage > 0)
+                    {
+                        <span class="h4 text-decoration-line-through text-muted me-3">₹@Model.Price</span>
+                        <span class="h3 text-success fw-bold me-3">₹@Model.DiscountedPrice</span>
+                        <span class="badge bg-danger">Save ₹@Model.DiscountAmount</span>
+                    }
+                    else
+                    {
+                        <span class="h3 fw-bold text-primary">₹@Model.Price</span>
+                    }
+                </div>
+            </div>
+
+            <!-- Additional Info -->
+            <div class="row mb-4">
+                <div class="col-6">
+                    <div class="d-flex align-items-center mb-2">
+                        <i class="fas fa-clock text-primary me-2"></i>
+                        <span><strong>Prep Time:</strong> @Model.PreparationTime minutes</span>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="d-flex align-items-center mb-2">
+                        <i class="fas fa-boxes text-primary me-2"></i>
+                        <span><strong>Stock:</strong> 
+                            @if (Model.IsInStock)
+                            {
+                                <span class="text-success">@Model.StockQuantity available</span>
+                            }
+                            else
+                            {
+                                <span class="text-danger">Out of stock</span>
+                            }
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Add to Cart Section -->
+            @if (ViewBag.IsCustomer == true)
+            {
+                if (Model.IsInStock)
+                {
+                    <div class="card mb-4">
+                        <div class="card-body">
+                            <h5 class="card-title">Add to Cart</h5>
+                            <div class="row align-items-center">
+                                <div class="col-md-4">
+                                    <label for="quantity" class="form-label">Quantity:</label>
+                                    <div class="input-group">
+                                        <button class="btn btn-outline-secondary" type="button" onclick="changeQuantity(-1)">-</button>
+                                        <input type="number" class="form-control text-center" id="quantity" value="1" min="1" max="@Model.StockQuantity">
+                                        <button class="btn btn-outline-secondary" type="button" onclick="changeQuantity(1)">+</button>
+                                    </div>
+                                </div>
+                                <div class="col-md-8">
+                                    <button class="btn btn-primary btn-lg w-100" onclick="addToCart(@Model.FoodItemId)">
+                                        <i class="fas fa-cart-plus me-2"></i>Add to Cart - ₹<span id="totalPrice">@Model.DiscountedPrice</span>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="mt-3">
+                                <textarea class="form-control" id="specialInstructions" placeholder="Special instructions (optional)" rows="2"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        This item is currently out of stock. Please check back later.
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle me-2"></i>
+                    Please @Html.ActionLink("login", "Login", "Account", new { returnUrl = Request.Url.PathAndQuery }, new { @class = "alert-link" }) to add items to your cart.
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Detailed Information Tabs -->
+    <div class="mt-5">
+        <ul class="nav nav-tabs" id="detailTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="ingredients-tab" data-bs-toggle="tab" data-bs-target="#ingredients" type="button" role="tab">
+                    <i class="fas fa-list me-2"></i>Ingredients
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="nutrition-tab" data-bs-toggle="tab" data-bs-target="#nutrition" type="button" role="tab">
+                    <i class="fas fa-heartbeat me-2"></i>Nutrition
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="reviews-tab" data-bs-toggle="tab" data-bs-target="#reviews" type="button" role="tab">
+                    <i class="fas fa-star me-2"></i>Reviews
+                </button>
+            </li>
+        </ul>
+        <div class="tab-content" id="detailTabsContent">
+            <div class="tab-pane fade show active" id="ingredients" role="tabpanel">
+                <div class="p-4">
+                    <h5>Ingredients</h5>
+                    <p class="text-muted">@(Model.Ingredients ?? "Ingredient information not available.")</p>
+                </div>
+            </div>
+            <div class="tab-pane fade" id="nutrition" role="tabpanel">
+                <div class="p-4">
+                    <h5>Nutritional Information</h5>
+                    <p class="text-muted">@(Model.NutritionalInfo ?? "Nutritional information not available.")</p>
+                </div>
+            </div>
+            <div class="tab-pane fade" id="reviews" role="tabpanel">
+                <div class="p-4">
+                    <h5>Customer Reviews</h5>
+                    <div class="text-center text-muted py-4">
+                        <i class="fas fa-comments fa-3x mb-3"></i>
+                        <p>No reviews yet. Be the first to review this item!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Related Items -->
+    @if (ViewBag.RelatedItems != null && ((IEnumerable<NammaVeeduRGCET.Models.FoodItem>)ViewBag.RelatedItems).Any())
+    {
+        <div class="mt-5">
+            <h3 class="section-title mb-4">You Might Also Like</h3>
+            <div class="row">
+                @foreach (var item in (IEnumerable<NammaVeeduRGCET.Models.FoodItem>)ViewBag.RelatedItems)
+                {
+                    <div class="col-lg-3 col-md-6 mb-4">
+                        <div class="card food-card h-100">
+                            @if (item.DiscountPercentage > 0)
+                            {
+                                <div class="discount-badge">@item.DiscountPercentage% OFF</div>
+                            }
+                            <img src="@(item.FoodImage != null && item.FoodImage.StartsWith("http") ? item.FoodImage : Url.Content("~/Images/FoodItems/" + (item.FoodImage ?? "default.jpg")))"
+                                 alt="@item.FoodName"
+                                 class="card-img-top food-image"
+                                 loading="lazy"
+                                 onload="this.classList.remove('loading')"
+                                 onerror="handleImageError(this)">
+                            <div class="card-body">
+                                <h6 class="card-title">@item.FoodName</h6>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div class="price-range">
+                                        @if (item.DiscountPercentage > 0)
+                                        {
+                                            <small class="text-decoration-line-through text-muted">₹@item.Price</small>
+                                            <span class="fw-bold">₹@item.DiscountedPrice</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="fw-bold">₹@item.Price</span>
+                                        }
+                                    </div>
+                                    @Html.ActionLink("View", "FoodDetails", "Home", new { id = item.FoodItemId }, new { @class = "btn btn-primary btn-sm" })
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</div>
+
+@section scripts {
+    <script>
+        const unitPrice = @Model.DiscountedPrice;
+        const maxQuantity = @Model.StockQuantity;
+
+        function changeQuantity(change) {
+            const quantityInput = document.getElementById('quantity');
+            let newQuantity = parseInt(quantityInput.value) + change;
+            
+            if (newQuantity < 1) newQuantity = 1;
+            if (newQuantity > maxQuantity) newQuantity = maxQuantity;
+            
+            quantityInput.value = newQuantity;
+            updateTotalPrice();
+        }
+
+        function updateTotalPrice() {
+            const quantity = parseInt(document.getElementById('quantity').value);
+            const totalPrice = (unitPrice * quantity).toFixed(2);
+            document.getElementById('totalPrice').textContent = totalPrice;
+        }
+
+        function addToCart(foodItemId) {
+            const quantity = parseInt(document.getElementById('quantity').value);
+            const specialInstructions = document.getElementById('specialInstructions').value;
+            const button = event.target;
+            
+            // Show loading state
+            button.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Adding to Cart...';
+            button.disabled = true;
+            
+            $.ajax({
+                url: '@Url.Action("AddToCart", "Customer")',
+                type: 'POST',
+                data: { 
+                    foodItemId: foodItemId,
+                    quantity: quantity,
+                    specialInstructions: specialInstructions,
+                    __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+                },
+                success: function(response) {
+                    if (response.success) {
+                        // Update cart count
+                        updateCartCount(quantity);
+                        
+                        // Show success message
+                        showAlert('success', `${quantity} item(s) added to cart successfully!`);
+                        
+                        // Reset button
+                        button.innerHTML = '<i class="fas fa-cart-plus me-2"></i>Add to Cart - ₹' + document.getElementById('totalPrice').textContent;
+                        button.disabled = false;
+                    } else {
+                        showAlert('danger', response.message || 'Failed to add item to cart');
+                        button.innerHTML = '<i class="fas fa-cart-plus me-2"></i>Add to Cart - ₹' + document.getElementById('totalPrice').textContent;
+                        button.disabled = false;
+                    }
+                },
+                error: function() {
+                    showAlert('danger', 'An error occurred. Please try again.');
+                    button.innerHTML = '<i class="fas fa-cart-plus me-2"></i>Add to Cart - ₹' + document.getElementById('totalPrice').textContent;
+                    button.disabled = false;
+                }
+            });
+        }
+
+        // Quantity input change handler
+        document.getElementById('quantity').addEventListener('input', updateTotalPrice);
+
+        // Helper functions (same as in Menu.cshtml)
+        function updateCartCount(change) {
+            const cartBadge = document.querySelector('.navbar .badge');
+            if (cartBadge) {
+                const currentCount = parseInt(cartBadge.textContent) || 0;
+                const newCount = Math.max(0, currentCount + change);
+                cartBadge.textContent = newCount;
+                if (newCount === 0) {
+                    cartBadge.style.display = 'none';
+                } else {
+                    cartBadge.style.display = 'inline';
+                }
+            }
+        }
+
+        function showAlert(type, message) {
+            const alertHtml = `
+                <div class="alert alert-${type} alert-dismissible fade show alert-custom" role="alert">
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'} me-2"></i>
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            `;
+            
+            $('main').prepend(alertHtml);
+            
+            setTimeout(() => {
+                $('.alert').fadeOut();
+            }, 3000);
+        }
+    </script>
+}

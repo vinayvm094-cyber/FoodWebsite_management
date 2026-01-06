@@ -1,0 +1,558 @@
+@model NammaVeeduRGCET.Models.Order
+@{
+    ViewBag.Title = "Order Details - " + Model.OrderNumber;
+}
+
+@* Add anti-forgery token for cancel order functionality *@
+@Html.AntiForgeryToken()
+
+<div class="container py-5">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item">@Html.ActionLink("Dashboard", "Dashboard", "Customer")</li>
+            <li class="breadcrumb-item">@Html.ActionLink("My Orders", "MyOrders", "Customer")</li>
+            <li class="breadcrumb-item active" aria-current="page">@Model.OrderNumber</li>
+        </ol>
+    </nav>
+
+    <!-- Order Header -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <h2 class="mb-2">Order #@Model.OrderNumber</h2>
+                    <p class="text-muted mb-0">
+                        Placed on @Model.OrderDate.ToString("MMMM dd, yyyy") at @Model.OrderDate.ToString("hh:mm tt")
+                    </p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <span class="order-status status-@Model.OrderStatus.ToLower() fs-5">
+                        @Model.StatusDisplay
+                    </span>
+                    <div class="mt-2">
+                        @if (Model.PaymentStatus != "Paid" && Model.PaymentStatus != "Completed" && Model.OrderStatus != "Cancelled")
+                        {
+                            <a href="@Url.Action("Payment", "Customer", new { id = Model.OrderId })" class="btn btn-success">
+                                <i class="fas fa-credit-card me-2"></i>Pay Now
+                            </a>
+                        }
+                        @if (Model.PaymentStatus == "Paid")
+                        {
+                            <a href="@Url.Action("PaymentReceipt", "Customer", new { id = Model.OrderId })" class="btn btn-outline-primary">
+                                <i class="fas fa-receipt me-2"></i>View Receipt
+                            </a>
+                        }
+                        @if (Model.CanCancel)
+                        {
+                            <button class="btn btn-outline-danger ms-2" onclick="showCancelModal()">
+                                <i class="fas fa-times me-2"></i>Cancel Order
+                            </button>
+                        }
+                        @if (Model.OrderStatus == "Delivered")
+                        {
+                            <button class="btn btn-outline-warning ms-2" onclick="showReviewModal()">
+                                <i class="fas fa-star me-2"></i>Leave Review
+                            </button>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Order Progress & Details -->
+        <div class="col-lg-8">
+            <!-- Order Progress -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-route me-2"></i>Order Progress</h5>
+                </div>
+                <div class="card-body">
+                    <div class="order-timeline">
+                        <div class="timeline-item @(Model.OrderStatus != "Cancelled" ? "completed" : "")">
+                            <div class="timeline-icon"><i class="fas fa-shopping-cart"></i></div>
+                            <div class="timeline-content">
+                                <h6>Order Placed</h6>
+                                <p class="text-muted mb-0">@Model.OrderDate.ToString("MMM dd, yyyy hh:mm tt")</p>
+                            </div>
+                        </div>
+                        
+                        <div class="timeline-item @(Model.OrderStatus == "Confirmed" || Model.OrderStatus == "Preparing" || Model.OrderStatus == "Ready" || Model.OrderStatus == "Delivered" ? "completed" : "")">
+                            <div class="timeline-icon"><i class="fas fa-check"></i></div>
+                            <div class="timeline-content">
+                                <h6>Order Confirmed</h6>
+                                <p class="text-muted mb-0">
+                                    @if (Model.OrderStatus != "Pending" && Model.OrderStatus != "Cancelled")
+                                    {
+                                        @Model.OrderDate.AddMinutes(5).ToString("MMM dd, yyyy hh:mm tt")
+                                    }
+                                    else
+                                    {
+                                        <span>Waiting for confirmation</span>
+                                    }
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <div class="timeline-item @(Model.OrderStatus == "Preparing" || Model.OrderStatus == "Ready" || Model.OrderStatus == "Delivered" ? "completed" : "")">
+                            <div class="timeline-icon"><i class="fas fa-utensils"></i></div>
+                            <div class="timeline-content">
+                                <h6>Being Prepared</h6>
+                                <p class="text-muted mb-0">
+                                    @if (Model.OrderStatus == "Preparing" || Model.OrderStatus == "Ready" || Model.OrderStatus == "Delivered")
+                                    {
+                                        @Model.OrderDate.AddMinutes(10).ToString("MMM dd, yyyy hh:mm tt")
+                                    }
+                                    else
+                                    {
+                                        <span>Not started yet</span>
+                                    }
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <div class="timeline-item @(Model.OrderStatus == "Ready" || Model.OrderStatus == "Delivered" ? "completed" : "")">
+                            <div class="timeline-icon"><i class="fas fa-box"></i></div>
+                            <div class="timeline-content">
+                                <h6>Ready for Delivery</h6>
+                                <p class="text-muted mb-0">
+                                    @if (Model.OrderStatus == "Ready" || Model.OrderStatus == "Delivered")
+                                    {
+                                        @Model.OrderDate.AddMinutes(30).ToString("MMM dd, yyyy hh:mm tt")
+                                    }
+                                    else
+                                    {
+                                        <span>Not ready yet</span>
+                                    }
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <div class="timeline-item @(Model.OrderStatus == "Delivered" ? "completed" : "")">
+                            <div class="timeline-icon"><i class="fas fa-truck"></i></div>
+                            <div class="timeline-content">
+                                <h6>Delivered</h6>
+                                <p class="text-muted mb-0">
+                                    @if (Model.ActualDeliveryTime.HasValue)
+                                    {
+                                        @Model.ActualDeliveryTime.Value.ToString("MMM dd, yyyy hh:mm tt")
+                                    }
+                                    else if (Model.EstimatedDeliveryTime.HasValue)
+                                    {
+                                        <span>Estimated: @Model.EstimatedDeliveryTime.Value.ToString("hh:mm tt")</span>
+                                    }
+                                    else
+                                    {
+                                        <span>Pending delivery</span>
+                                    }
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    @if (Model.OrderStatus == "Cancelled")
+                    {
+                        <div class="alert alert-warning mt-3">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            <strong>Order Cancelled</strong>
+                            @if (Model.CancelledDate.HasValue)
+                            {
+                                <br><small>Cancelled on @Model.CancelledDate.Value.ToString("MMM dd, yyyy hh:mm tt")</small>
+                            }
+                            @if (!string.IsNullOrEmpty(Model.CancellationReason))
+                            {
+                                <br><small>Reason: @Model.CancellationReason</small>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Order Items -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-shopping-bag me-2"></i>Order Items</h5>
+                </div>
+                <div class="card-body p-0">
+                    @foreach (var item in ViewBag.OrderItems)
+                    {
+                        <div class="d-flex align-items-center p-3 border-bottom">
+                            <img src="~/Images/FoodItems/@(item.FoodItem.FoodImage ?? "default.jpg")" 
+                                 alt="@item.FoodName" 
+                                 class="rounded me-3" 
+                                 style="width: 60px; height: 60px; object-fit: cover;">
+                            <div class="flex-grow-1">
+                                <h6 class="mb-1">@item.FoodName</h6>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="text-muted">Qty: @item.Quantity × ₹@item.UnitPrice</span>
+                                    <span class="fw-bold">₹@item.TotalPrice.ToString("F2")</span>
+                                </div>
+                                @if (!string.IsNullOrEmpty(item.SpecialInstructions))
+                                {
+                                    <small class="text-info">
+                                        <i class="fas fa-sticky-note me-1"></i>@item.SpecialInstructions
+                                    </small>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Delivery Information -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-map-marker-alt me-2"></i>Delivery Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Delivery Address:</h6>
+                            <p class="text-muted">@Model.DeliveryAddress</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Contact Number:</h6>
+                            <p class="text-muted">@Model.CustomerPhone</p>
+                        </div>
+                    </div>
+                    @if (!string.IsNullOrEmpty(Model.SpecialInstructions))
+                    {
+                        <div class="mt-3">
+                            <h6>Special Instructions:</h6>
+                            <p class="text-muted">@Model.SpecialInstructions</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Order Summary & Payment -->
+        <div class="col-lg-4">
+            <!-- Order Summary -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-receipt me-2"></i>Order Summary</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Subtotal:</span>
+                        <span>₹@Model.TotalAmount.ToString("F2")</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Tax:</span>
+                        <span>₹@Model.TaxAmount.ToString("F2")</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Delivery Charges:</span>
+                        <span>
+                            @if (Model.DeliveryCharges == 0)
+                            {
+                                <span class="text-success">FREE</span>
+                            }
+                            else
+                            {
+                                <span>₹@Model.DeliveryCharges.ToString("F2")</span>
+                            }
+                        </span>
+                    </div>
+                    @if (Model.DiscountAmount > 0)
+                    {
+                        <div class="d-flex justify-content-between mb-2 text-success">
+                            <span>Discount:</span>
+                            <span>-₹@Model.DiscountAmount.ToString("F2")</span>
+                        </div>
+                    }
+                    <hr>
+                    <div class="d-flex justify-content-between mb-0">
+                        <strong>Total Paid:</strong>
+                        <strong class="text-primary">₹@Model.FinalAmount.ToString("F2")</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payment Information -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-credit-card me-2"></i>Payment Details</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Payment Method:</span>
+                        <span>@Model.PaymentMethod</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Payment Status:</span>
+                        <span class="badge bg-@(Model.PaymentStatus == "Completed" || Model.PaymentStatus == "Paid" ? "success" : Model.PaymentStatus == "Failed" ? "danger" : "warning")">
+                            @(Model.PaymentStatus == "Completed" ? "Paid" : Model.PaymentStatus)
+                        </span>
+                    </div>
+                    @if (!string.IsNullOrEmpty(Model.TransactionId))
+                    {
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Transaction ID:</span>
+                            <span class="text-muted">@Model.TransactionId</span>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-bolt me-2"></i>Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        @Html.ActionLink("Order Again", "BrowseMenu", "Customer", null, new { @class = "btn btn-primary" })
+                        @Html.ActionLink("View All Orders", "MyOrders", "Customer", null, new { @class = "btn btn-outline-primary" })
+                        @if (Model.OrderStatus == "Delivered")
+                        {
+                            <button class="btn btn-outline-warning" onclick="showReviewModal()">
+                                <i class="fas fa-star me-2"></i>Leave Review
+                            </button>
+                        }
+                        <button class="btn btn-outline-info" onclick="downloadInvoice()">
+                            <i class="fas fa-download me-2"></i>Download Invoice
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Cancel Order Modal -->
+<div class="modal fade" id="cancelOrderModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Cancel Order</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to cancel order <strong>@Model.OrderNumber</strong>?</p>
+                <div class="mb-3">
+                    <label for="cancellationReason" class="form-label">Reason for cancellation:</label>
+                    <select class="form-select" id="cancellationReason">
+                        <option value="">Select a reason</option>
+                        <option value="Changed my mind">Changed my mind</option>
+                        <option value="Ordered by mistake">Ordered by mistake</option>
+                        <option value="Taking too long">Taking too long</option>
+                        <option value="Found better option">Found better option</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="mb-3" id="otherReasonDiv" style="display: none;">
+                    <label for="otherReason" class="form-label">Please specify:</label>
+                    <textarea class="form-control" id="otherReason" rows="2"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Keep Order</button>
+                <button type="button" class="btn btn-danger" onclick="confirmCancelOrder()">Cancel Order</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        function showCancelModal() {
+            const modal = new bootstrap.Modal(document.getElementById('cancelOrderModal'));
+            modal.show();
+        }
+
+        function confirmCancelOrder() {
+            const reason = document.getElementById('cancellationReason').value;
+            const otherReason = document.getElementById('otherReason').value;
+
+            if (!reason) {
+                alert('Please select a reason for cancellation');
+                return;
+            }
+
+            const finalReason = reason === 'Other' ? otherReason : reason;
+
+            if (reason === 'Other' && !otherReason.trim()) {
+                alert('Please specify the reason');
+                return;
+            }
+
+            // Submit cancellation
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = '@Url.Action("CancelOrder", "Customer")';
+
+            const orderIdInput = document.createElement('input');
+            orderIdInput.type = 'hidden';
+            orderIdInput.name = 'orderId';
+            orderIdInput.value = @Model.OrderId;
+
+            const reasonInput = document.createElement('input');
+            reasonInput.type = 'hidden';
+            reasonInput.name = 'reason';
+            reasonInput.value = finalReason;
+
+            // Get anti-forgery token safely
+            const tokenInput = document.createElement('input');
+            tokenInput.type = 'hidden';
+            tokenInput.name = '__RequestVerificationToken';
+
+            // Try multiple ways to get the token
+            let tokenValue = '';
+            const tokenElement = document.querySelector('input[name="__RequestVerificationToken"]');
+            if (tokenElement) {
+                tokenValue = tokenElement.value;
+            } else if (typeof $ !== 'undefined') {
+                tokenValue = $('input[name="__RequestVerificationToken"]').val() || '';
+            }
+
+            if (!tokenValue) {
+                console.error('Anti-forgery token not found');
+                alert('Security token not found. Please refresh the page and try again.');
+                return;
+            }
+
+            tokenInput.value = tokenValue;
+
+            form.appendChild(orderIdInput);
+            form.appendChild(reasonInput);
+            form.appendChild(tokenInput);
+
+            document.body.appendChild(form);
+            form.submit();
+        }
+
+        function showReviewModal() {
+            alert('Review feature will be implemented in the feedback module');
+        }
+
+        function downloadInvoice() {
+            try {
+                console.log('Downloading invoice for order:', @Model.OrderId);
+
+                // Check if order is eligible for invoice download
+                var orderStatus = '@Model.OrderStatus';
+                var paymentStatus = '@Model.PaymentStatus';
+
+                if (orderStatus !== 'Delivered' && paymentStatus !== 'Completed' && paymentStatus !== 'Paid') {
+                    alert('Invoice is only available for completed orders.');
+                    return;
+                }
+
+                // Show loading indicator
+                var button = event.target;
+                var originalText = button.innerHTML;
+                button.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Generating...';
+                button.disabled = true;
+
+                // Create invoice URL
+                var invoiceUrl = '@Url.Action("DownloadInvoice", "Customer", new { id = Model.OrderId })';
+                console.log('Invoice URL:', invoiceUrl);
+
+                // Open invoice in new window for printing
+                var invoiceWindow = window.open(invoiceUrl, '_blank', 'width=800,height=600,scrollbars=yes,resizable=yes');
+
+                // Add print functionality when window loads
+                if (invoiceWindow) {
+                    invoiceWindow.onload = function() {
+                        // Add print button and auto-print functionality
+                        setTimeout(function() {
+                            if (confirm('Invoice opened in new window. Would you like to print it now?')) {
+                                invoiceWindow.print();
+                            }
+                        }, 1000);
+                    };
+                } else {
+                    alert('Please allow popups to view the invoice.');
+                }
+
+                // Reset button after a delay
+                setTimeout(function() {
+                    button.innerHTML = originalText;
+                    button.disabled = false;
+                }, 2000);
+
+                console.log('Invoice download initiated');
+            } catch (error) {
+                console.error('Error downloading invoice:', error);
+                alert('Error downloading invoice. Please try again.');
+
+                // Reset button
+                if (event && event.target) {
+                    event.target.innerHTML = '<i class="fas fa-download me-2"></i>Download Invoice';
+                    event.target.disabled = false;
+                }
+            }
+        }
+
+        // Show/hide other reason field
+        document.getElementById('cancellationReason').addEventListener('change', function() {
+            const otherReasonDiv = document.getElementById('otherReasonDiv');
+            if (this.value === 'Other') {
+                otherReasonDiv.style.display = 'block';
+            } else {
+                otherReasonDiv.style.display = 'none';
+            }
+        });
+    </script>
+
+    <style>
+        .order-timeline {
+            position: relative;
+        }
+
+        .timeline-item {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+
+        .timeline-item:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            left: 19px;
+            top: 40px;
+            width: 2px;
+            height: calc(100% + 1rem);
+            background-color: #e9ecef;
+        }
+
+        .timeline-item.completed:not(:last-child)::after {
+            background-color: #28a745;
+        }
+
+        .timeline-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #e9ecef;
+            color: #6c757d;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 1rem;
+            border: 2px solid #e9ecef;
+            position: relative;
+            z-index: 2;
+        }
+
+        .timeline-item.completed .timeline-icon {
+            background-color: #28a745;
+            color: white;
+            border-color: #28a745;
+        }
+
+        .timeline-content h6 {
+            margin-bottom: 0.25rem;
+            color: #495057;
+        }
+
+        .timeline-item.completed .timeline-content h6 {
+            color: #28a745;
+        }
+    </style>
+}

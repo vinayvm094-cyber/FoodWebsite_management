@@ -1,0 +1,726 @@
+@{
+    ViewBag.Title = "Checkout";
+}
+
+<div class="container py-5">
+    <!-- Page Header -->
+    <div class="text-center mb-4">
+        <h1 class="section-title">Checkout</h1>
+        <p class="text-muted">Review your order and complete your purchase</p>
+    </div>
+
+    <!-- Checkout Steps -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-center">
+                <div class="checkout-steps">
+                    <div class="step active">
+                        <div class="step-number">1</div>
+                        <div class="step-title">Review Order</div>
+                    </div>
+                    <div class="step-line"></div>
+                    <div class="step">
+                        <div class="step-number">2</div>
+                        <div class="step-title">Delivery Info</div>
+                    </div>
+                    <div class="step-line"></div>
+                    <div class="step">
+                        <div class="step-number">3</div>
+                        <div class="step-title">Payment</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @using (Html.BeginForm("PlaceOrder", "Customer", FormMethod.Post, new { @class = "needs-validation", novalidate = "novalidate" }))
+    {
+        @Html.AntiForgeryToken()
+        
+        <div class="row">
+            <!-- Order Details -->
+            <div class="col-lg-8">
+                <!-- Order Items -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-shopping-bag me-2"></i>Order Items (@ViewBag.CartSummary.ItemsCount)</h5>
+                    </div>
+                    <div class="card-body">
+                        @foreach (var item in ViewBag.CartSummary.CartItems)
+                        {
+                            <div class="d-flex align-items-center mb-3 pb-3 border-bottom">
+                                <img src="~/Images/FoodItems/@(item.FoodImage ?? "default.jpg")" 
+                                     alt="@item.FoodName" 
+                                     class="rounded me-3" 
+                                     style="width: 60px; height: 60px; object-fit: cover;">
+                                <div class="flex-grow-1">
+                                    <h6 class="mb-1">@item.FoodName</h6>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span class="text-muted">Qty: @item.Quantity × ₹@item.UnitPrice</span>
+                                        <span class="fw-bold">₹@item.TotalPrice.ToString("F2")</span>
+                                    </div>
+                                    @if (!string.IsNullOrEmpty(item.SpecialInstructions))
+                                    {
+                                        <small class="text-info">
+                                            <i class="fas fa-sticky-note me-1"></i>@item.SpecialInstructions
+                                        </small>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <!-- Delivery Information -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-map-marker-alt me-2"></i>Delivery Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="customerPhone" class="form-label">Phone Number *</label>
+                                <input type="tel" class="form-control" id="customerPhone" name="customerPhone" 
+                                       value="@ViewBag.User.PhoneNumber" required>
+                                <div class="invalid-feedback">Please provide a valid phone number.</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="estimatedTime" class="form-label">Estimated Delivery Time</label>
+                                <input type="text" class="form-control" value="30-45 minutes" readonly>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="deliveryAddress" class="form-label">Delivery Address *</label>
+                            <textarea class="form-control" id="deliveryAddress" name="deliveryAddress" 
+                                      rows="3" required placeholder="Enter your complete delivery address">@ViewBag.User.Address</textarea>
+                            <div class="invalid-feedback">Please provide a delivery address.</div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="specialInstructions" class="form-label">Special Instructions (Optional)</label>
+                            <textarea class="form-control" id="specialInstructions" name="specialInstructions" 
+                                      rows="2" placeholder="Any special delivery instructions..."></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Payment Method -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-credit-card me-2"></i>Payment Method</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <div class="form-check payment-option">
+                                    <input class="form-check-input" type="radio" name="paymentMethod" id="cashPayment" value="Cash" checked>
+                                    <label class="form-check-label" for="cashPayment">
+                                        <i class="fas fa-money-bill-wave me-2"></i>
+                                        <strong>Cash on Delivery</strong>
+                                        <small class="d-block text-muted">Pay when your order arrives</small>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <div class="form-check payment-option">
+                                    <input class="form-check-input" type="radio" name="paymentMethod" id="cardPayment" value="Card">
+                                    <label class="form-check-label" for="cardPayment">
+                                        <i class="fas fa-credit-card me-2"></i>
+                                        <strong>Credit/Debit Card</strong>
+                                        <small class="d-block text-muted">Pay online securely</small>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <div class="form-check payment-option">
+                                    <input class="form-check-input" type="radio" name="paymentMethod" id="upiPayment" value="UPI">
+                                    <label class="form-check-label" for="upiPayment">
+                                        <i class="fas fa-mobile-alt me-2"></i>
+                                        <strong>UPI Payment</strong>
+                                        <small class="d-block text-muted">Pay using UPI ID or QR Code</small>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Card Payment Details (Hidden by default) -->
+                        <div id="cardDetails" class="mt-3" style="display: none;">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="cardNumber" class="form-label">Card Number</label>
+                                    <input type="text" class="form-control" id="cardNumber" placeholder="1234 5678 9012 3456">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="cardName" class="form-label">Cardholder Name</label>
+                                    <input type="text" class="form-control" id="cardName" placeholder="John Doe">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label for="expiryMonth" class="form-label">Expiry Month</label>
+                                    <select class="form-select" id="expiryMonth">
+                                        <option value="">MM</option>
+                                        @for (int i = 1; i <= 12; i++)
+                                        {
+                                            <option value="@i.ToString("D2")">@i.ToString("D2")</option>
+                                        }
+                                    </select>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label for="expiryYear" class="form-label">Expiry Year</label>
+                                    <select class="form-select" id="expiryYear">
+                                        <option value="">YYYY</option>
+                                        @for (int i = DateTime.Now.Year; i <= DateTime.Now.Year + 10; i++)
+                                        {
+                                            <option value="@i">@i</option>
+                                        }
+                                    </select>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label for="cvv" class="form-label">CVV</label>
+                                    <input type="text" class="form-control" id="cvv" placeholder="123" maxlength="4">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- UPI Payment Details (Hidden by default) -->
+                        <div id="upiDetails" class="mt-3" style="display: none;">
+                            <div class="row">
+                                <div class="col-12">
+                                    <div class="card border-primary">
+                                        <div class="card-header bg-primary text-white">
+                                            <h6 class="mb-0"><i class="fas fa-mobile-alt me-2"></i>UPI Payment Options</h6>
+                                        </div>
+                                        <div class="card-body">
+                                            <!-- UPI Payment Method Selection -->
+                                            <div class="row mb-3">
+                                                <div class="col-md-6 mb-3">
+                                                    <div class="form-check upi-option">
+                                                        <input class="form-check-input" type="radio" name="upiMethod" id="upiId" value="UPI_ID" checked>
+                                                        <label class="form-check-label" for="upiId">
+                                                            <i class="fas fa-at me-2"></i>
+                                                            <strong>Enter UPI ID</strong>
+                                                            <small class="d-block text-muted">Pay using your UPI ID</small>
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6 mb-3">
+                                                    <div class="form-check upi-option">
+                                                        <input class="form-check-input" type="radio" name="upiMethod" id="upiQr" value="QR_CODE">
+                                                        <label class="form-check-label" for="upiQr">
+                                                            <i class="fas fa-qrcode me-2"></i>
+                                                            <strong>Scan QR Code</strong>
+                                                            <small class="d-block text-muted">Scan QR with any UPI app</small>
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <!-- UPI ID Input Section -->
+                                            <div id="upiIdSection" class="upi-section">
+                                                <div class="row">
+                                                    <div class="col-md-8 mb-3">
+                                                        <label for="upiIdInput" class="form-label">Enter Your UPI ID</label>
+                                                        <div class="input-group">
+                                                            <span class="input-group-text"><i class="fas fa-at"></i></span>
+                                                            <input type="text" class="form-control" id="upiIdInput" name="upiId"
+                                                                   placeholder="yourname@paytm / yourname@gpay">
+                                                        </div>
+                                                        <div class="form-text">
+                                                            <small>Examples: john@paytm, user@gpay, name@phonepe, account@ybl</small>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-4 mb-3 d-flex align-items-end">
+                                                        <button type="button" class="btn btn-outline-primary" id="verifyUpiId">
+                                                            <i class="fas fa-check-circle me-2"></i>Verify UPI ID
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                                <div id="upiVerificationResult" class="mt-2"></div>
+                                            </div>
+
+                                            <!-- QR Code Section -->
+                                            <div id="qrCodeSection" class="upi-section" style="display: none;">
+                                                <div class="row">
+                                                    <div class="col-md-6">
+                                                        <div class="text-center">
+                                                            <h6 class="mb-3">Scan QR Code to Pay</h6>
+                                                            <div id="qrCodeContainer" class="border rounded p-3 bg-light">
+                                                                <div id="qrCodePlaceholder" class="text-center">
+                                                                    <i class="fas fa-qrcode fa-5x text-muted mb-3"></i>
+                                                                    <p class="text-muted">Click "Generate QR Code" to create payment QR</p>
+                                                                </div>
+                                                                <canvas id="qrCodeCanvas" style="display: none;"></canvas>
+                                                            </div>
+                                                            <button type="button" class="btn btn-primary mt-3" id="generateQrCode">
+                                                                <i class="fas fa-qrcode me-2"></i>Generate QR Code
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <div class="payment-instructions">
+                                                            <h6>Payment Instructions:</h6>
+                                                            <ol class="small">
+                                                                <li>Click "Generate QR Code" button</li>
+                                                                <li>Open any UPI app (GPay, PhonePe, Paytm, etc.)</li>
+                                                                <li>Scan the QR code</li>
+                                                                <li>Verify payment amount: <strong>$@ViewBag.CartSummary.Total.ToString("F2")</strong></li>
+                                                                <li>Complete payment in your UPI app</li>
+                                                                <li>Return here and click "Confirm Payment"</li>
+                                                            </ol>
+                                                            <div class="alert alert-info mt-3">
+                                                                <i class="fas fa-info-circle me-2"></i>
+                                                                <small>Payment amount will be automatically filled in your UPI app</small>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <!-- Payment Confirmation -->
+                                                <div id="paymentConfirmation" class="mt-4" style="display: none;">
+                                                    <div class="alert alert-warning">
+                                                        <h6><i class="fas fa-exclamation-triangle me-2"></i>Payment Confirmation Required</h6>
+                                                        <p class="mb-3">Please complete the payment in your UPI app and enter the transaction details below:</p>
+                                                        <div class="row">
+                                                            <div class="col-md-6 mb-2">
+                                                                <label for="transactionId" class="form-label">Transaction ID / Reference Number</label>
+                                                                <input type="text" class="form-control" id="transactionId" name="transactionId"
+                                                                       placeholder="Enter UPI transaction ID">
+                                                            </div>
+                                                            <div class="col-md-6 mb-2">
+                                                                <label for="upiRefNumber" class="form-label">UPI Reference Number (Optional)</label>
+                                                                <input type="text" class="form-control" id="upiRefNumber" name="upiRefNumber"
+                                                                       placeholder="12-digit UPI reference number">
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Order Summary -->
+            <div class="col-lg-4">
+                <div class="card sticky-top" style="top: 20px;">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-receipt me-2"></i>Order Summary</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Subtotal:</span>
+                            <span>₹@ViewBag.CartSummary.Subtotal.ToString("F2")</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>GST (18%):</span>
+                            <span>₹@ViewBag.CartSummary.TaxAmount.ToString("F2")</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Delivery Charges:</span>
+                            <span>
+                                @if (ViewBag.CartSummary.DeliveryCharges == 0)
+                                {
+                                    <span class="text-success">FREE</span>
+                                }
+                                else
+                                {
+                                    <span>₹@ViewBag.CartSummary.DeliveryCharges.ToString("F2")</span>
+                                }
+                            </span>
+                        </div>
+                        <!-- Coupon Discount (will be populated by JavaScript) -->
+                        <div class="d-flex justify-content-between mb-2 text-success" id="checkout-coupon-discount" style="display: none;">
+                            <span>Coupon Discount (<span id="checkout-coupon-code"></span>):</span>
+                            <span id="checkout-discount-amount">-₹0.00</span>
+                        </div>
+                        <hr>
+                        <div class="d-flex justify-content-between mb-3">
+                            <strong>Total Amount:</strong>
+                            <strong class="text-primary h5" id="checkout-total">₹@ViewBag.CartSummary.Total.ToString("F2")</strong>
+                        </div>
+
+                        <!-- Hidden fields for coupon data -->
+                        <input type="hidden" id="appliedCouponId" name="appliedCouponId" value="" />
+                        <input type="hidden" id="appliedCouponCode" name="appliedCouponCode" value="" />
+                        <input type="hidden" id="couponDiscountAmount" name="couponDiscountAmount" value="0" />
+                        
+                        <!-- Terms and Conditions -->
+                        <div class="mb-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="agreeTerms" required>
+                                <label class="form-check-label" for="agreeTerms">
+                                    I agree to the <a href="#" class="text-primary">Terms & Conditions</a>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-check me-2"></i>Place Order
+                            </button>
+                            @Html.ActionLink("Back to Cart", "ViewCart", "Customer", null, new { @class = "btn btn-outline-secondary" })
+                        </div>
+                        
+                        <!-- Security Info -->
+                        <div class="mt-3 text-center">
+                            <small class="text-muted">
+                                <i class="fas fa-lock me-1"></i>
+                                Your payment information is secure and encrypted
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@* Removed problematic script section - moved to external file *@
+
+@section scripts {
+    <script src="~/Scripts/checkout-upi.js"></script>
+    <script>
+        // Basic form validation and initialization
+        $(document).ready(function() {
+            // Initialize UPI payment functionality from external file
+            if (typeof initializeUpiPayment === 'function') {
+                initializeUpiPayment();
+            }
+
+            // Initialize other checkout functionality
+            initializeCheckoutValidation();
+
+            // Handle applied coupon from cart
+            handleAppliedCoupon();
+        });
+
+        function handleAppliedCoupon() {
+            const appliedCoupon = sessionStorage.getItem('appliedCoupon');
+            if (appliedCoupon) {
+                const couponData = JSON.parse(appliedCoupon);
+
+                // Display coupon discount in checkout
+                document.getElementById('checkout-coupon-code').textContent = couponData.couponCode;
+                document.getElementById('checkout-discount-amount').textContent = '-₹' + couponData.discountAmount.toFixed(2);
+                document.getElementById('checkout-coupon-discount').style.display = 'flex';
+
+                // Update total
+                document.getElementById('checkout-total').textContent = '₹' + couponData.finalAmount.toFixed(2);
+
+                // Set hidden fields for form submission
+                document.getElementById('appliedCouponId').value = couponData.couponId;
+                document.getElementById('appliedCouponCode').value = couponData.couponCode;
+                document.getElementById('couponDiscountAmount').value = couponData.discountAmount;
+            }
+        }
+
+        function initializeCheckoutValidation() {
+            // Form validation
+            (function() {
+                'use strict';
+                window.addEventListener('load', function() {
+                    var forms = document.getElementsByClassName('needs-validation');
+                    var validation = Array.prototype.filter.call(forms, function(form) {
+                        form.addEventListener('submit', function(event) {
+                            if (form.checkValidity() === false) {
+                                event.preventDefault();
+                                event.stopPropagation();
+                            }
+                            form.classList.add('was-validated');
+                        }, false);
+                    });
+                }, false);
+            })();
+
+            // Payment method selection
+            document.querySelectorAll('input[name="paymentMethod"]').forEach(function(radio) {
+                radio.addEventListener('change', function() {
+                    const cardDetails = document.getElementById('cardDetails');
+                    const upiDetails = document.getElementById('upiDetails');
+
+                    // Hide all payment details first
+                    cardDetails.style.display = 'none';
+                    upiDetails.style.display = 'none';
+
+                    // Reset required fields
+                    resetCardRequiredFields();
+                    resetUpiRequiredFields();
+
+                    if (this.value === 'Card') {
+                        cardDetails.style.display = 'block';
+                        setCardRequiredFields(true);
+                    } else if (this.value === 'UPI') {
+                        upiDetails.style.display = 'block';
+                        setUpiRequiredFields(true);
+                    }
+                });
+            });
+
+            // Helper functions for required fields
+            function setCardRequiredFields(required) {
+                document.getElementById('cardNumber').required = required;
+                document.getElementById('cardName').required = required;
+                document.getElementById('expiryMonth').required = required;
+                document.getElementById('expiryYear').required = required;
+                document.getElementById('cvv').required = required;
+            }
+
+            function resetCardRequiredFields() {
+                setCardRequiredFields(false);
+            }
+
+            function setUpiRequiredFields(required) {
+                const upiMethodElement = document.querySelector('input[name="upiMethod"]:checked');
+                if (upiMethodElement && upiMethodElement.value === 'UPI_ID') {
+                    document.getElementById('upiIdInput').required = required;
+                }
+            }
+
+            function resetUpiRequiredFields() {
+                document.getElementById('upiIdInput').required = false;
+            }
+
+            // Input formatting using external functions
+            document.getElementById('cardNumber').addEventListener('input', function() {
+                if (typeof formatCardNumber === 'function') {
+                    this.value = formatCardNumber(this.value);
+                }
+            });
+
+            document.getElementById('cvv').addEventListener('input', function() {
+                if (typeof formatCvv === 'function') {
+                    this.value = formatCvv(this.value);
+                }
+            });
+
+            document.getElementById('customerPhone').addEventListener('input', function() {
+                if (typeof formatPhoneNumber === 'function') {
+                    this.value = formatPhoneNumber(this.value);
+                }
+            });
+
+            // Auto-resize textarea
+            document.querySelectorAll('textarea').forEach(function(textarea) {
+                textarea.addEventListener('input', function() {
+                    this.style.height = 'auto';
+                    this.style.height = this.scrollHeight + 'px';
+                });
+            });
+
+            // Form submission validation
+            document.querySelector('form').addEventListener('submit', function(e) {
+                const paymentMethodElement = document.querySelector('input[name="paymentMethod"]:checked');
+                if (paymentMethodElement && typeof validateUpiPayment === 'function') {
+                    const paymentMethod = paymentMethodElement.value;
+                    if (!validateUpiPayment(paymentMethod)) {
+                        e.preventDefault();
+                        return false;
+                    }
+                }
+            });
+        }
+    </script>
+
+    <style>
+        .checkout-steps {
+            display: flex;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .step-number {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #e9ecef;
+            color: #6c757d;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .step.active .step-number {
+            background-color: #ff6b35;
+            color: white;
+        }
+
+        .step-title {
+            font-size: 0.875rem;
+            color: #6c757d;
+        }
+
+        .step.active .step-title {
+            color: #ff6b35;
+            font-weight: 600;
+        }
+
+        .step-line {
+            width: 60px;
+            height: 2px;
+            background-color: #e9ecef;
+            margin: 0 1rem;
+            margin-bottom: 28px;
+        }
+
+        .payment-option {
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 1rem;
+            transition: all 0.3s ease;
+            height: 100%;
+        }
+
+        .payment-option:hover {
+            border-color: #ff6b35;
+            background-color: #fff5f2;
+        }
+
+        .payment-option .form-check-input:checked + .form-check-label {
+            color: #ff6b35;
+        }
+
+        .payment-option .form-check-input:checked ~ * {
+            border-color: #ff6b35;
+        }
+
+        /* UPI Payment Styles */
+        .upi-option {
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 1rem;
+            transition: all 0.3s ease;
+            height: 100%;
+        }
+
+        .upi-option:hover {
+            border-color: #007bff;
+            background-color: #f8f9ff;
+        }
+
+        .upi-option .form-check-input:checked + .form-check-label {
+            color: #007bff;
+        }
+
+        .upi-section {
+            padding: 1rem;
+            border-radius: 8px;
+            background-color: #f8f9fa;
+            margin-bottom: 1rem;
+        }
+
+        #qrCodeContainer {
+            min-height: 250px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+
+        #qrCodeCanvas {
+            border: 2px solid #007bff;
+            border-radius: 8px;
+            background: white;
+        }
+
+        .payment-instructions {
+            background: #e7f3ff;
+            padding: 1rem;
+            border-radius: 8px;
+            border-left: 4px solid #007bff;
+        }
+
+        .payment-instructions ol {
+            margin-bottom: 0;
+        }
+
+        .payment-instructions li {
+            margin-bottom: 0.5rem;
+        }
+
+        /* UPI ID Input Styling */
+        #upiIdInput {
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+        }
+
+        #upiIdInput:focus {
+            border-color: #007bff;
+            box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+        }
+
+        /* Verification Result Styling */
+        #upiVerificationResult .alert {
+            margin-bottom: 0;
+            padding: 0.5rem 1rem;
+        }
+
+        /* Transaction ID Input */
+        #transactionId, #upiRefNumber {
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+        }
+
+        /* Loading Animation */
+        .fa-spin {
+            animation: fa-spin 1s infinite linear;
+        }
+
+        @@keyframes fa-spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* QR Code Animation */
+        #qrCodeCanvas {
+            animation: qrFadeIn 0.5s ease-in-out;
+        }
+
+        @@keyframes qrFadeIn {
+            from { opacity: 0; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* Payment Confirmation Alert */
+        #paymentConfirmation .alert {
+            border-left: 4px solid #ffc107;
+        }
+
+        /* UPI App Icons (if you want to add them later) */
+        .upi-apps {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 1rem;
+        }
+
+        .upi-app-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: white;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s ease;
+        }
+
+        .upi-app-icon:hover {
+            border-color: #007bff;
+            transform: translateY(-2px);
+        }
+    </style>
+}
+
+

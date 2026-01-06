@@ -1,0 +1,22 @@
+
+Backup
+" BACKUP DATABASE NammaVeeduRGCET
+TO DISK = 'D:\database file\NammaVeeduRGCET_LocalDB_Full.bak'
+WITH INIT; "
+
+
+Create a database name:NammaVeeduRGCET
+
+Restore
+
+" RESTORE DATABASE NammaVeeduRGCET
+FROM DISK = 'D:\database file\NammaVeeduRGCET_Full.bak'  Note:(paste the path where database is stored .bak file)
+WITH REPLACE; "
+
+also inside the project change the webconfig to your sql server name
+ 
+this part 
+
+"<connectionStrings>
+   <add name="DefaultConnection" connectionString="Data Source=VINAY\SQLEXPRESS;Initial Catalog=NammaVeeduRGCET;Integrated Security=True;Encrypt=False;MultipleActiveResultSets=True" providerName="System.Data.SqlClient" />
+ </connectionStrings>"

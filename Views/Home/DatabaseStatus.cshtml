@@ -1,0 +1,153 @@
+@{
+    ViewBag.Title = "Database Status";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-database me-2"></i>Database Status</h3>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5>Database Connection</h5>
+                            <div class="alert alert-info">
+                                <strong>Status:</strong> @ViewBag.DatabaseStatus
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <h5>Wallet System Test</h5>
+                            <div class="alert @(ViewBag.WalletTest.ToString().Contains("Error") ? "alert-danger" : "alert-success")">
+                                <strong>Result:</strong> @ViewBag.WalletTest
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <h5>Actions</h5>
+                            <div class="btn-group-vertical d-grid gap-2" role="group">
+                                <a href="@Url.Action("Index", "Home")" class="btn btn-primary">
+                                    <i class="fas fa-home me-1"></i>Back to Home
+                                </a>
+
+                                <div class="btn-group" role="group">
+                                    <button type="button" class="btn btn-success" onclick="initializeWalletSystem()">
+                                        <i class="fas fa-wallet me-1"></i>Initialize Wallet System
+                                    </button>
+                                    <button type="button" class="btn btn-info" onclick="initializeReferralSystem()">
+                                        <i class="fas fa-users me-1"></i>Initialize Referral System
+                                    </button>
+                                    <button type="button" class="btn btn-warning" onclick="initializeDatabase()">
+                                        <i class="fas fa-sync me-1"></i>Recreate Entire Database
+                                    </button>
+                                </div>
+
+                                @if (ViewBag.IsUserLoggedIn == true)
+                                {
+                                    <a href="@Url.Action("Index", "Wallet")" class="btn btn-info">
+                                        <i class="fas fa-wallet me-1"></i>Test Wallet
+                                    </a>
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <h5>Connection String Info</h5>
+                            <div class="alert alert-secondary">
+                                <small>
+                                    <strong>Server:</strong> VINAY\SQLEXPRESS<br>
+                                    <strong>Database:</strong> NammaVeeduRGCET<br>
+                                    <strong>Authentication:</strong> Integrated Security
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <h5>Troubleshooting Tips</h5>
+                            <div class="alert alert-info">
+                                <ul class="mb-0">
+                                    <li>Ensure SQL Server Express is running</li>
+                                    <li>Check if the database "NammaVeeduRGCET" exists</li>
+                                    <li>Verify Windows Authentication is enabled</li>
+                                    <li>Make sure Entity Framework can create tables</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function initializeDatabase() {
+        if (confirm('⚠️ WARNING: This will DELETE the entire database and recreate it with sample data. All existing data will be lost! Continue?')) {
+            var form = document.createElement('form');
+            form.method = 'POST';
+            form.action = '@Url.Action("InitializeDatabase", "Home")';
+
+            // Add anti-forgery token if needed
+            var token = document.querySelector('input[name="__RequestVerificationToken"]');
+            if (token) {
+                var hiddenToken = document.createElement('input');
+                hiddenToken.type = 'hidden';
+                hiddenToken.name = '__RequestVerificationToken';
+                hiddenToken.value = token.value;
+                form.appendChild(hiddenToken);
+            }
+
+            document.body.appendChild(form);
+            form.submit();
+        }
+    }
+
+    function initializeWalletSystem() {
+        if (confirm('This will create wallet tables and initialize wallets for existing customers. Continue?')) {
+            var form = document.createElement('form');
+            form.method = 'POST';
+            form.action = '@Url.Action("InitializeWalletSystem", "Home")';
+
+            // Add anti-forgery token if needed
+            var token = document.querySelector('input[name="__RequestVerificationToken"]');
+            if (token) {
+                var hiddenToken = document.createElement('input');
+                hiddenToken.type = 'hidden';
+                hiddenToken.name = '__RequestVerificationToken';
+                hiddenToken.value = token.value;
+                form.appendChild(hiddenToken);
+            }
+
+            document.body.appendChild(form);
+            form.submit();
+        }
+    }
+
+    function initializeReferralSystem() {
+        if (confirm('This will create referral tables and initialize the referral program. Continue?')) {
+            var form = document.createElement('form');
+            form.method = 'POST';
+            form.action = '@Url.Action("InitializeReferralSystem", "Home")';
+
+            // Add anti-forgery token if needed
+            var token = document.querySelector('input[name="__RequestVerificationToken"]');
+            if (token) {
+                var hiddenToken = document.createElement('input');
+                hiddenToken.type = 'hidden';
+                hiddenToken.name = '__RequestVerificationToken';
+                hiddenToken.value = token.value;
+                form.appendChild(hiddenToken);
+            }
+
+            document.body.appendChild(form);
+            form.submit();
+        }
+    }
+</script>

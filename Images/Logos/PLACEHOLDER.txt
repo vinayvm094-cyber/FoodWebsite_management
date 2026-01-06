@@ -1,0 +1,22 @@
+LOGOS IMAGES FOLDER
+
+Place your website logos and branding images here.
+
+Required Images:
+- logo.png (main logo)
+- favicon.ico (browser icon)
+
+Recommended Images:
+- logo-white.png (white version for dark backgrounds)
+- logo-small.png (smaller version for mobile)
+- logo-large.png (large version for headers)
+
+Image Guidelines:
+- Format: PNG (with transparency), SVG, ICO
+- Maintain aspect ratio
+- Use transparent backgrounds where appropriate
+- Optimize for web use
+
+Example Usage:
+~/Images/Logos/logo.png
+~/Images/Logos/favicon.ico

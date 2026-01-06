@@ -1,0 +1,197 @@
+@model NammaVeeduRGCET.Models.User
+@{
+    ViewBag.Title = "Create Admin";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="text-primary mb-1">
+                <i class="fas fa-user-plus me-2"></i>Create New Admin
+            </h2>
+            <p class="text-muted mb-0">Create a new administrator account with full system access</p>
+        </div>
+        <div>
+            @Html.ActionLink("Back to Admins", "ManageAdmins", "Admin", null, new { @class = "btn btn-outline-secondary" })
+        </div>
+    </div>
+
+    <!-- Create Form -->
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Admin Account Information</h5>
+                </div>
+                <div class="card-body">
+                    @using (Html.BeginForm("CreateAdmin", "Admin", FormMethod.Post, new { @class = "needs-validation", novalidate = "novalidate" }))
+                    {
+                        @Html.AntiForgeryToken()
+                        
+                        if (!ViewData.ModelState.IsValid)
+                        {
+                            <div class="alert alert-danger">
+                                @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+                            </div>
+                        }
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    @Html.LabelFor(m => m.FirstName, new { @class = "form-label" })
+                                    @Html.TextBoxFor(m => m.FirstName, new { @class = "form-control", placeholder = "Enter first name", required = "required" })
+                                    @Html.ValidationMessageFor(m => m.FirstName, "", new { @class = "text-danger" })
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    @Html.LabelFor(m => m.LastName, new { @class = "form-label" })
+                                    @Html.TextBoxFor(m => m.LastName, new { @class = "form-control", placeholder = "Enter last name", required = "required" })
+                                    @Html.ValidationMessageFor(m => m.LastName, "", new { @class = "text-danger" })
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            @Html.LabelFor(m => m.Email, new { @class = "form-label" })
+                            @Html.TextBoxFor(m => m.Email, new { @class = "form-control", placeholder = "Enter email address", type = "email", required = "required" })
+                            @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger" })
+                        </div>
+
+                        <div class="mb-3">
+                            @Html.LabelFor(m => m.PhoneNumber, new { @class = "form-label" })
+                            @Html.TextBoxFor(m => m.PhoneNumber, new { @class = "form-control", placeholder = "Enter phone number" })
+                            @Html.ValidationMessageFor(m => m.PhoneNumber, "", new { @class = "text-danger" })
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Password</label>
+                                    <input type="password" name="password" class="form-control" placeholder="Enter password" required minlength="6">
+                                    <small class="form-text text-muted">Password must be at least 6 characters long</small>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Confirm Password</label>
+                                    <input type="password" name="confirmPassword" class="form-control" placeholder="Confirm password" required minlength="6">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="form-check form-switch">
+                                @Html.CheckBoxFor(m => m.IsActive, new { @class = "form-check-input", @checked = "checked" })
+                                @Html.LabelFor(m => m.IsActive, "Active Account", new { @class = "form-check-label" })
+                                <small class="form-text text-muted d-block">Active accounts can login to the admin panel</small>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-2"></i>Create Admin Account
+                            </button>
+                            @Html.ActionLink("Cancel", "ManageAdmins", "Admin", null, new { @class = "btn btn-outline-secondary" })
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0">
+                        <i class="fas fa-info-circle me-2"></i>Admin Account Guidelines
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled mb-0">
+                        <li class="mb-2">
+                            <i class="fas fa-check text-success me-2"></i>
+                            Use a strong, unique password
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-check text-success me-2"></i>
+                            Provide a valid email address
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-check text-success me-2"></i>
+                            Include contact phone number
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-check text-success me-2"></i>
+                            Verify account details before creating
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h6 class="mb-0">
+                        <i class="fas fa-shield-alt me-2"></i>Admin Permissions
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted mb-2">Admin accounts will have access to:</p>
+                    <ul class="list-unstyled mb-0">
+                        <li class="mb-1">
+                            <i class="fas fa-circle text-primary me-2" style="font-size: 8px;"></i>
+                            Dashboard and analytics
+                        </li>
+                        <li class="mb-1">
+                            <i class="fas fa-circle text-primary me-2" style="font-size: 8px;"></i>
+                            Order management
+                        </li>
+                        <li class="mb-1">
+                            <i class="fas fa-circle text-primary me-2" style="font-size: 8px;"></i>
+                            Food item management
+                        </li>
+                        <li class="mb-1">
+                            <i class="fas fa-circle text-primary me-2" style="font-size: 8px;"></i>
+                            Customer management
+                        </li>
+                        <li class="mb-1">
+                            <i class="fas fa-circle text-primary me-2" style="font-size: 8px;"></i>
+                            Reports and analytics
+                        </li>
+                        <li class="mb-0">
+                            <i class="fas fa-circle text-primary me-2" style="font-size: 8px;"></i>
+                            Admin account management
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="alert alert-warning mt-3">
+                <i class="fas fa-exclamation-triangle me-2"></i>
+                <strong>Security Warning:</strong> Admin accounts have full system access. Only create accounts for trusted users.
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        // Password confirmation validation
+        document.addEventListener('DOMContentLoaded', function() {
+            var password = document.querySelector('input[name="password"]');
+            var confirmPassword = document.querySelector('input[name="confirmPassword"]');
+            
+            function validatePassword() {
+                if (password.value !== confirmPassword.value) {
+                    confirmPassword.setCustomValidity("Passwords don't match");
+                } else {
+                    confirmPassword.setCustomValidity('');
+                }
+            }
+            
+            password.addEventListener('change', validatePassword);
+            confirmPassword.addEventListener('keyup', validatePassword);
+        });
+    </script>
+}

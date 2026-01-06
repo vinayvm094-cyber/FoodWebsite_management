@@ -1,0 +1,198 @@
+@model IEnumerable<NammaVeeduRGCET.Models.User>
+@{
+    ViewBag.Title = "Manage Admins";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="text-primary mb-1">
+                <i class="fas fa-user-shield me-2"></i>Manage Admins
+            </h2>
+            <p class="text-muted mb-0">Manage administrator accounts and permissions</p>
+        </div>
+        <div>
+            @Html.ActionLink("Create New Admin", "CreateAdmin", "Admin", null, new { @class = "btn btn-primary" })
+        </div>
+    </div>
+
+    <!-- Admin Accounts List -->
+    <div class="card">
+        <div class="card-header bg-light">
+            <h5 class="mb-0">Administrator Accounts (@(Model?.Count() ?? 0) total)</h5>
+        </div>
+        <div class="card-body p-0">
+            @if (Model != null && Model.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Admin ID</th>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Status</th>
+                                <th>Created Date</th>
+                                <th>Last Login</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var admin in Model)
+                            {
+                                <tr>
+                                    <td>
+                                        <strong>#@admin.UserId</strong>
+                                    </td>
+                                    <td>
+                                        <div>
+                                            <strong>@admin.FirstName @admin.LastName</strong>
+                                            @if (admin.UserId == ViewBag.CurrentUserId)
+                                            {
+                                                <span class="badge bg-info ms-1">You</span>
+                                            }
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <a href="mailto:@admin.Email" class="text-decoration-none">@admin.Email</a>
+                                    </td>
+                                    <td>
+                                        @if (!string.IsNullOrEmpty(admin.PhoneNumber))
+                                        {
+                                            <a href="tel:@admin.PhoneNumber" class="text-decoration-none">@admin.PhoneNumber</a>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">Not provided</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (admin.IsActive && !admin.IsBlocked)
+                                        {
+                                            <span class="badge bg-success">Active</span>
+                                        }
+                                        else if (admin.IsBlocked)
+                                        {
+                                            <span class="badge bg-danger">Blocked</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">Inactive</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <small class="text-muted">@admin.CreatedDate.ToString("MMM dd, yyyy")</small>
+                                    </td>
+                                    <td>
+                                        @if (admin.LastLogin.HasValue)
+                                        {
+                                            <small class="text-muted">@admin.LastLogin.Value.ToString("MMM dd, yyyy HH:mm")</small>
+                                        }
+                                        else
+                                        {
+                                            <small class="text-muted">Never</small>
+                                        }
+                                    </td>
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            @Html.ActionLink("Edit", "EditAdmin", "Admin", new { id = admin.UserId }, new { @class = "btn btn-sm btn-outline-primary" })
+                                            @if (admin.UserId != ViewBag.CurrentUserId)
+                                            {
+                                                <button class="btn btn-sm btn-outline-danger" onclick="deleteAdmin(@admin.UserId, '@admin.FirstName @admin.LastName')">
+                                                    Delete
+                                                </button>
+                                            }
+                                            else
+                                            {
+                                                <button class="btn btn-sm btn-outline-secondary" disabled title="Cannot delete your own account">
+                                                    Delete
+                                                </button>
+                                            }
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5">
+                    <i class="fas fa-user-shield fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">No Admin Accounts Found</h5>
+                    <p class="text-muted">Create your first admin account to get started.</p>
+                    @Html.ActionLink("Create First Admin", "CreateAdmin", "Admin", null, new { @class = "btn btn-primary" })
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Admin Statistics -->
+    <div class="row mt-4">
+        <div class="col-md-4">
+            <div class="card bg-primary text-white">
+                <div class="card-body text-center">
+                    <i class="fas fa-user-shield fa-2x mb-2"></i>
+                    <h4>@(Model?.Count() ?? 0)</h4>
+                    <small>Total Admins</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-success text-white">
+                <div class="card-body text-center">
+                    <i class="fas fa-user-check fa-2x mb-2"></i>
+                    <h4>@(Model?.Count(a => a.IsActive && !a.IsBlocked) ?? 0)</h4>
+                    <small>Active Admins</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-info text-white">
+                <div class="card-body text-center">
+                    <i class="fas fa-clock fa-2x mb-2"></i>
+                    <h4>@(Model?.Count(a => a.LastLogin.HasValue && a.LastLogin.Value > DateTime.Now.AddDays(-7)) ?? 0)</h4>
+                    <small>Active This Week</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Security Notice -->
+    <div class="alert alert-warning mt-4">
+        <i class="fas fa-exclamation-triangle me-2"></i>
+        <strong>Security Notice:</strong> Admin accounts have full access to the system. Only create admin accounts for trusted users and regularly review admin permissions.
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        function deleteAdmin(adminId, adminName) {
+            if (confirm('Are you sure you want to delete the admin account for "' + adminName + '"?\n\nThis action cannot be undone and will permanently remove their access to the admin panel.')) {
+                // Create a form and submit it
+                var form = document.createElement('form');
+                form.method = 'POST';
+                form.action = '@Url.Action("DeleteAdmin", "Admin")';
+                
+                var input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'id';
+                input.value = adminId;
+                form.appendChild(input);
+                
+                var token = document.createElement('input');
+                token.type = 'hidden';
+                token.name = '__RequestVerificationToken';
+                token.value = $('input[name="__RequestVerificationToken"]').val();
+                form.appendChild(token);
+                
+                document.body.appendChild(form);
+                form.submit();
+            }
+        }
+    </script>
+}

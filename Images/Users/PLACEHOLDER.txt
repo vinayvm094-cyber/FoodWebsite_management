@@ -1,0 +1,18 @@
+USERS IMAGES FOLDER
+
+Place user profile images and avatars here.
+
+Recommended Images:
+- default-avatar.png (150x150px)
+- admin-avatar.png (150x150px)
+
+Image Guidelines:
+- Size: 150x150px (square)
+- Format: PNG, JPG
+- Max file size: 100KB
+- Use descriptive filenames
+- Consider privacy guidelines
+
+Example Usage:
+~/Images/Users/user-123.jpg
+~/Images/Users/default-avatar.png

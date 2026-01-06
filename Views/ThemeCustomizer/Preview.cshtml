@@ -1,0 +1,267 @@
+@{
+    ViewBag.Title = "Theme Preview";
+    Layout = "~/Views/Shared/_Layout.cshtml"; // Use the main layout to show the actual theme
+}
+
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12">
+            <!-- Preview Header -->
+            <div class="alert alert-info">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <i class="fas fa-eye me-2"></i>
+                        <strong>Theme Preview Mode</strong> - This is how your website will look with the current theme settings.
+                    </div>
+                    <div>
+                        <button class="btn btn-sm btn-outline-primary me-2" onclick="window.close()">
+                            <i class="fas fa-times me-1"></i>Close Preview
+                        </button>
+                        <a href="@Url.Action("Index", "ThemeCustomizer")" class="btn btn-sm btn-primary">
+                            <i class="fas fa-edit me-1"></i>Edit Theme
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sample Content to Show Theme -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h3 class="mb-0">Sample Page Content</h3>
+                </div>
+                <div class="card-body">
+                    <h1>Heading 1 - Main Title</h1>
+                    <h2>Heading 2 - Section Title</h2>
+                    <h3>Heading 3 - Subsection</h3>
+                    
+                    <p class="lead">This is a lead paragraph to showcase the typography settings.</p>
+                    
+                    <p>This is regular paragraph text. Lorem ipsum dolor sit amet, consectetur adipiscing elit. 
+                    Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, 
+                    quis nostrud exercitation ullamco laboris.</p>
+                    
+                    <blockquote class="blockquote">
+                        <p>"This is a sample blockquote to show how quoted text appears with your theme."</p>
+                        <footer class="blockquote-footer">Sample Author</footer>
+                    </blockquote>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sample Buttons -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h4 class="mb-0">Button Styles</h4>
+                </div>
+                <div class="card-body">
+                    <div class="btn-group me-2 mb-2" role="group">
+                        <button type="button" class="btn btn-primary">Primary</button>
+                        <button type="button" class="btn btn-secondary">Secondary</button>
+                        <button type="button" class="btn btn-success">Success</button>
+                        <button type="button" class="btn btn-danger">Danger</button>
+                        <button type="button" class="btn btn-warning">Warning</button>
+                        <button type="button" class="btn btn-info">Info</button>
+                    </div>
+                    <br>
+                    <div class="btn-group me-2 mb-2" role="group">
+                        <button type="button" class="btn btn-outline-primary">Primary</button>
+                        <button type="button" class="btn btn-outline-secondary">Secondary</button>
+                        <button type="button" class="btn btn-outline-success">Success</button>
+                        <button type="button" class="btn btn-outline-danger">Danger</button>
+                        <button type="button" class="btn btn-outline-warning">Warning</button>
+                        <button type="button" class="btn btn-outline-info">Info</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sample Cards -->
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Sample Card 1</h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">This is a sample card to showcase the card styling with your theme.</p>
+                    <a href="#" class="btn btn-primary">Action Button</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Sample Card 2</h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">Another sample card with different styling to show theme consistency.</p>
+                    <a href="#" class="btn btn-success">Action Button</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">Sample Card 3</h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">Third sample card to demonstrate the theme's card component styling.</p>
+                    <a href="#" class="btn btn-info">Action Button</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sample Form -->
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h4 class="mb-0">Sample Form</h4>
+                </div>
+                <div class="card-body">
+                    <form>
+                        <div class="mb-3">
+                            <label for="sampleInput" class="form-label">Text Input</label>
+                            <input type="text" class="form-control" id="sampleInput" placeholder="Enter text">
+                        </div>
+                        <div class="mb-3">
+                            <label for="sampleSelect" class="form-label">Select Dropdown</label>
+                            <select class="form-select" id="sampleSelect">
+                                <option selected>Choose...</option>
+                                <option value="1">Option 1</option>
+                                <option value="2">Option 2</option>
+                                <option value="3">Option 3</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="sampleTextarea" class="form-label">Textarea</label>
+                            <textarea class="form-control" id="sampleTextarea" rows="3" placeholder="Enter message"></textarea>
+                        </div>
+                        <div class="mb-3 form-check">
+                            <input type="checkbox" class="form-check-input" id="sampleCheck">
+                            <label class="form-check-label" for="sampleCheck">
+                                Check me out
+                            </label>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Submit</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h4 class="mb-0">Sample Table</h4>
+                </div>
+                <div class="card-body">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th scope="col">#</th>
+                                <th scope="col">Name</th>
+                                <th scope="col">Status</th>
+                                <th scope="col">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <th scope="row">1</th>
+                                <td>Sample Item 1</td>
+                                <td><span class="badge bg-success">Active</span></td>
+                                <td><button class="btn btn-sm btn-outline-primary">Edit</button></td>
+                            </tr>
+                            <tr>
+                                <th scope="row">2</th>
+                                <td>Sample Item 2</td>
+                                <td><span class="badge bg-warning">Pending</span></td>
+                                <td><button class="btn btn-sm btn-outline-primary">Edit</button></td>
+                            </tr>
+                            <tr>
+                                <th scope="row">3</th>
+                                <td>Sample Item 3</td>
+                                <td><span class="badge bg-danger">Inactive</span></td>
+                                <td><button class="btn btn-sm btn-outline-primary">Edit</button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sample Alerts -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h4 class="mb-0">Alert Styles</h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-primary" role="alert">
+                        <i class="fas fa-info-circle me-2"></i>This is a primary alert with an icon.
+                    </div>
+                    <div class="alert alert-success" role="alert">
+                        <i class="fas fa-check-circle me-2"></i>This is a success alert with an icon.
+                    </div>
+                    <div class="alert alert-warning" role="alert">
+                        <i class="fas fa-exclamation-triangle me-2"></i>This is a warning alert with an icon.
+                    </div>
+                    <div class="alert alert-danger" role="alert">
+                        <i class="fas fa-times-circle me-2"></i>This is a danger alert with an icon.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Add some interactivity to the preview
+$(document).ready(function() {
+    // Add click handlers to demonstrate interactivity
+    $('.btn').on('click', function(e) {
+        if ($(this).text() === 'Submit') {
+            e.preventDefault();
+            alert('This is just a preview - form submission is disabled.');
+        } else if ($(this).text() === 'Edit') {
+            e.preventDefault();
+            alert('This is just a preview - edit functionality is disabled.');
+        }
+    });
+    
+    // Show a welcome message
+    setTimeout(function() {
+        if (confirm('Welcome to Theme Preview! This shows how your website will look with current theme settings. Would you like to return to the theme customizer to make changes?')) {
+            window.location.href = '@Url.Action("Index", "ThemeCustomizer")';
+        }
+    }, 1000);
+});
+</script>
+
+<style>
+/* Additional preview-specific styles */
+.alert.alert-info {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    margin-bottom: 0;
+    border-radius: 0;
+}
+
+body {
+    padding-top: 0;
+}
+
+.container-fluid {
+    padding-top: 0;
+}
+</style>

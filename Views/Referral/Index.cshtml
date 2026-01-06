@@ -1,0 +1,371 @@
+@{
+    ViewBag.Title = "Refer & Earn - Namma Veedu RGCET";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="page-header mb-4">
+                <h2><i class="fas fa-users me-2"></i>Refer & Earn</h2>
+                <p class="text-muted">Invite your friends and earn amazing rewards!</p>
+            </div>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrEmpty(ViewBag.ErrorMessage))
+    {
+        <div class="alert alert-danger">
+            <i class="fas fa-exclamation-triangle me-2"></i>@ViewBag.ErrorMessage
+        </div>
+    }
+
+    @if (ViewBag.ActiveProgram != null)
+    {
+        <div class="row mb-4">
+            <!-- Referral Program Info -->
+            <div class="col-12">
+                <div class="card referral-program-card">
+                    <div class="card-body text-center">
+                        <div class="row align-items-center">
+                            <div class="col-md-4">
+                                <i class="fas fa-gift fa-4x text-primary mb-3"></i>
+                                <h4>@ViewBag.ActiveProgram.ProgramName</h4>
+                            </div>
+                            <div class="col-md-4">
+                                <h3 class="text-success">₹@ViewBag.ActiveProgram.ReferrerReward</h3>
+                                <p class="mb-0">You Earn</p>
+                                <small class="text-muted">For each successful referral</small>
+                            </div>
+                            <div class="col-md-4">
+                                <h3 class="text-info">₹@ViewBag.ActiveProgram.RefereeReward</h3>
+                                <p class="mb-0">Friend Gets</p>
+                                <small class="text-muted">Welcome bonus</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class="row">
+        <!-- Your Referral Code -->
+        <div class="col-lg-8 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-code me-2"></i>Your Referral Code</h5>
+                </div>
+                <div class="card-body">
+                    <div class="referral-code-section text-center">
+                        <div class="referral-code-display mb-3">
+                            <span class="referral-code" id="referralCode">@(ViewBag.ReferralStats?.ReferralCode ?? "Loading...")</span>
+                            <button class="btn btn-outline-primary btn-sm ms-2" onclick="copyReferralCode()">
+                                <i class="fas fa-copy me-1"></i>Copy
+                            </button>
+                        </div>
+                        
+                        <div class="share-buttons mb-3">
+                            <button class="btn btn-success me-2" onclick="shareWhatsApp()">
+                                <i class="fab fa-whatsapp me-1"></i>WhatsApp
+                            </button>
+                            <button class="btn btn-primary me-2" onclick="shareFacebook()">
+                                <i class="fab fa-facebook me-1"></i>Facebook
+                            </button>
+                            <button class="btn btn-info me-2" onclick="shareTwitter()">
+                                <i class="fab fa-twitter me-1"></i>Twitter
+                            </button>
+                            <button class="btn btn-secondary" onclick="shareGeneric()">
+                                <i class="fas fa-share me-1"></i>More
+                            </button>
+                        </div>
+
+                        <div class="share-url-section">
+                            <label class="form-label">Share this link:</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control" id="shareUrl" readonly>
+                                <button class="btn btn-outline-secondary" onclick="copyShareUrl()">
+                                    <i class="fas fa-copy"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Referral Stats -->
+        <div class="col-lg-4 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-chart-bar me-2"></i>Your Stats</h5>
+                </div>
+                <div class="card-body">
+                    <div class="stat-item mb-3">
+                        <div class="d-flex justify-content-between">
+                            <span>Total Referrals</span>
+                            <strong class="text-primary">@(ViewBag.ReferralStats?.TotalReferrals ?? 0)</strong>
+                        </div>
+                    </div>
+                    <div class="stat-item mb-3">
+                        <div class="d-flex justify-content-between">
+                            <span>Successful</span>
+                            <strong class="text-success">@(ViewBag.ReferralStats?.CompletedReferrals ?? 0)</strong>
+                        </div>
+                    </div>
+                    <div class="stat-item mb-3">
+                        <div class="d-flex justify-content-between">
+                            <span>Pending</span>
+                            <strong class="text-warning">@(ViewBag.ReferralStats?.PendingReferrals ?? 0)</strong>
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="stat-item">
+                        <div class="d-flex justify-content-between">
+                            <span>Total Earned</span>
+                            <strong class="text-success">₹@(ViewBag.ReferralStats?.TotalRewardsEarned ?? 0)</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- How It Works -->
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-question-circle me-2"></i>How It Works</h5>
+                </div>
+                <div class="card-body">
+                    <div class="steps">
+                        <div class="step-item">
+                            <div class="step-number">1</div>
+                            <div class="step-content">
+                                <h6>Share Your Code</h6>
+                                <p class="text-muted">Share your unique referral code with friends and family</p>
+                            </div>
+                        </div>
+                        <div class="step-item">
+                            <div class="step-number">2</div>
+                            <div class="step-content">
+                                <h6>Friend Registers</h6>
+                                <p class="text-muted">Your friend signs up using your referral code</p>
+                            </div>
+                        </div>
+                        <div class="step-item">
+                            <div class="step-number">3</div>
+                            <div class="step-content">
+                                <h6>First Order</h6>
+                                <p class="text-muted">Friend places their first order (min ₹@(ViewBag.ActiveProgram?.MinimumOrderAmount ?? 100))</p>
+                            </div>
+                        </div>
+                        <div class="step-item">
+                            <div class="step-number">4</div>
+                            <div class="step-content">
+                                <h6>Both Get Rewards</h6>
+                                <p class="text-muted">You both receive rewards in your wallet instantly!</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Referrals -->
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fas fa-history me-2"></i>Recent Referrals</h5>
+                    <a href="@Url.Action("Leaderboard")" class="btn btn-outline-primary btn-sm">View Leaderboard</a>
+                </div>
+                <div class="card-body">
+                    @if (ViewBag.ReferralStats?.RecentReferrals != null && ((System.Collections.IEnumerable)ViewBag.ReferralStats.RecentReferrals).Cast<object>().Any())
+                    {
+                        <div class="recent-referrals">
+                            @foreach (var referral in (System.Collections.IEnumerable)ViewBag.ReferralStats.RecentReferrals)
+                            {
+                                var ref_item = (dynamic)referral;
+                                <div class="referral-item">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <strong>@ref_item.RefereeName</strong><br>
+                                            <small class="text-muted">@DateTime.Parse(ref_item.CompletedDate.ToString()).ToString("dd MMM yyyy")</small>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="badge bg-success">+₹@ref_item.RewardEarned</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center py-4">
+                            <i class="fas fa-user-friends fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">No referrals yet</p>
+                            <p class="text-muted">Start sharing your code to see your referrals here!</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.referral-program-card {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.referral-code-display {
+    background: #f8f9fa;
+    border-radius: 10px;
+    padding: 20px;
+}
+
+.referral-code {
+    font-size: 2rem;
+    font-weight: bold;
+    color: #007bff;
+    font-family: 'Courier New', monospace;
+    letter-spacing: 2px;
+}
+
+.steps {
+    position: relative;
+}
+
+.step-item {
+    display: flex;
+    align-items: flex-start;
+    margin-bottom: 20px;
+}
+
+.step-number {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: #007bff;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    margin-right: 15px;
+    flex-shrink: 0;
+}
+
+.step-content h6 {
+    margin-bottom: 5px;
+}
+
+.referral-item {
+    padding: 10px 0;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.referral-item:last-child {
+    border-bottom: none;
+}
+
+.stat-item {
+    padding: 5px 0;
+}
+
+.share-buttons .btn {
+    margin-bottom: 10px;
+}
+</style>
+
+<script>
+var shareData = {};
+
+$(document).ready(function() {
+    loadReferralData();
+});
+
+function loadReferralData() {
+    $.get('@Url.Action("GetReferralCode")')
+        .done(function(response) {
+            if (response.success) {
+                shareData = response;
+                $('#referralCode').text(response.referralCode);
+                $('#shareUrl').val(response.shareUrl);
+            }
+        });
+}
+
+function copyReferralCode() {
+    var code = $('#referralCode').text();
+    navigator.clipboard.writeText(code).then(function() {
+        showToast('Referral code copied!');
+    });
+}
+
+function copyShareUrl() {
+    var url = $('#shareUrl').val();
+    navigator.clipboard.writeText(url).then(function() {
+        showToast('Share URL copied!');
+    });
+}
+
+function shareWhatsApp() {
+    if (shareData.shareText) {
+        var url = `https://wa.me/?text=${encodeURIComponent(shareData.shareText)}`;
+        window.open(url, '_blank');
+    }
+}
+
+function shareFacebook() {
+    if (shareData.shareUrl) {
+        var url = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareData.shareUrl)}`;
+        window.open(url, '_blank');
+    }
+}
+
+function shareTwitter() {
+    if (shareData.shareText) {
+        var url = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareData.shareText)}`;
+        window.open(url, '_blank');
+    }
+}
+
+function shareGeneric() {
+    if (navigator.share && shareData.shareText) {
+        navigator.share({
+            title: 'Join Namma Veedu RGCET',
+            text: shareData.shareText,
+            url: shareData.shareUrl
+        });
+    } else {
+        copyShareUrl();
+    }
+}
+
+function showToast(message) {
+    // Simple toast notification
+    var toast = $(`<div class="toast-notification">${message}</div>`);
+    $('body').append(toast);
+    toast.fadeIn().delay(2000).fadeOut(function() {
+        $(this).remove();
+    });
+}
+</script>
+
+<style>
+.toast-notification {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: #28a745;
+    color: white;
+    padding: 10px 20px;
+    border-radius: 5px;
+    z-index: 9999;
+    display: none;
+}
+</style>

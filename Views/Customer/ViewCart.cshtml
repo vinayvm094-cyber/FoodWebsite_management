@@ -1,0 +1,539 @@
+@model NammaVeeduRGCET.BLL.CartSummary
+@{
+    ViewBag.Title = "Shopping Cart";
+}
+
+<div class="container py-5">
+    @Html.AntiForgeryToken()
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="section-title">Shopping Cart</h1>
+        @Html.ActionLink("Continue Shopping", "BrowseMenu", "Customer", null, new { @class = "btn btn-outline-primary" })
+    </div>
+
+
+
+    @if (Model.ItemsCount > 0)
+    {
+        <div class="row">
+            <!-- Cart Items -->
+            <div class="col-lg-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-shopping-cart me-2"></i>Cart Items (@Model.ItemsCount)</h5>
+                    </div>
+                    <div class="card-body p-0">
+                        @foreach (var item in Model.CartItems)
+                        {
+                            <div class="cart-item p-3" id="cart-item-@item.CartItemId" data-cart-item-id="@item.CartItemId">
+                                <div class="row align-items-center">
+                                    <div class="col-md-2">
+                                        <img src="@(item.FoodImage != null && item.FoodImage.StartsWith("http") ? item.FoodImage : Url.Content("~/Images/FoodItems/" + (item.FoodImage ?? "default.jpg")))"
+                                             alt="@item.FoodName"
+                                             class="img-fluid rounded"
+                                             style="height: 80px; object-fit: cover;"
+                                             onerror="this.src='@Url.Content("~/Images/FoodItems/default.jpg")'">
+                                    </div>
+                                    <div class="col-md-4">
+                                        <h6 class="mb-1">@item.FoodName</h6>
+                                        <p class="text-muted mb-1" data-price="@item.UnitPrice">@Html.Raw("&#8377;")@item.UnitPrice each</p>
+                                        @if (!string.IsNullOrEmpty(item.SpecialInstructions))
+                                        {
+                                            <small class="text-info">
+                                                <i class="fas fa-sticky-note me-1"></i>@item.SpecialInstructions
+                                            </small>
+                                        }
+                                        @if (!item.IsAvailable)
+                                        {
+                                            <div class="alert alert-warning alert-sm mt-2 mb-0">
+                                                <i class="fas fa-exclamation-triangle me-1"></i>
+                                                This item is no longer available
+                                            </div>
+                                        }
+                                        else if (!item.IsInStock)
+                                        {
+                                            <div class="alert alert-danger alert-sm mt-2 mb-0">
+                                                <i class="fas fa-times-circle me-1"></i>
+                                                Out of stock
+                                            </div>
+                                        }
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="input-group">
+                                            <button class="btn btn-outline-secondary btn-sm" type="button"
+                                                    onclick="updateQuantity(@item.CartItemId, @(item.Quantity - 1))">
+                                                <i class="fas fa-minus"></i>
+                                            </button>
+                                            <input type="number" class="form-control text-center"
+                                                   value="@item.Quantity"
+                                                   min="1"
+                                                   id="quantity-@item.CartItemId"
+                                                   onchange="updateQuantity(@item.CartItemId, this.value)">
+                                            <button class="btn btn-outline-secondary btn-sm" type="button"
+                                                    onclick="updateQuantity(@item.CartItemId, @(item.Quantity + 1))">
+                                                <i class="fas fa-plus"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2 text-center">
+                                        <div class="fw-bold text-primary" id="item-total-@item.CartItemId">
+                                            @Html.Raw("&#8377;")@item.TotalPrice.ToString("F2")
+                                        </div>
+                                    </div>
+                                    <div class="col-md-1 text-center">
+                                        <button class="btn btn-outline-danger btn-sm"
+                                                onclick="removeFromCart(@item.CartItemId)"
+                                                title="Remove item">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <!-- Promo Code -->
+                <div class="card mt-3">
+                    <div class="card-body">
+                        <h6 class="mb-3"><i class="fas fa-tag me-2"></i>Promo Code</h6>
+                        <div class="row">
+                            <div class="col-md-8">
+                                <input type="text" class="form-control" placeholder="Enter promo code" id="promoCode">
+                            </div>
+                            <div class="col-md-4">
+                                <button class="btn btn-outline-primary w-100" onclick="applyPromoCode()">Apply Code</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Order Summary -->
+            <div class="col-lg-4">
+                <div class="card sticky-top" style="top: 20px;">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-receipt me-2"></i>Order Summary</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Subtotal (@Model.ItemsCount items):</span>
+                            <span id="cart-subtotal">@Html.Raw("&#8377;")@Model.Subtotal.ToString("F2")</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>GST (18%):</span>
+                            <span id="cart-tax">@Html.Raw("&#8377;")@Model.TaxAmount.ToString("F2")</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Delivery Charges:</span>
+                            <span id="cart-delivery">
+                                @if (Model.DeliveryCharges == 0)
+                                {
+                                    <span class="text-success">FREE</span>
+                                }
+                                else
+                                {
+                                    <span>@Html.Raw("&#8377;")@Model.DeliveryCharges.ToString("F2")</span>
+                                }
+                            </span>
+                        </div>
+                        <!-- Coupon Discount Row (hidden by default) -->
+                        <div class="d-flex justify-content-between mb-2 text-success" id="coupon-discount-row" style="display: none;">
+                            <span>Coupon Discount (<span id="applied-coupon-code"></span>):</span>
+                            <span id="coupon-discount-amount">-@Html.Raw("&#8377;")0.00</span>
+                        </div>
+                        @if (Model.Subtotal < 800 && Model.DeliveryCharges > 0)
+                        {
+                            <div class="alert alert-info alert-sm">
+                                <i class="fas fa-info-circle me-1"></i>
+                                Add @Html.Raw("&#8377;")@((800 - Model.Subtotal).ToString("F2")) more for free delivery!
+                            </div>
+                        }
+                        <hr>
+                        <div class="d-flex justify-content-between mb-3">
+                            <strong>Total:</strong>
+                            <strong class="text-primary h5" id="cart-total">@Html.Raw("&#8377;")@Model.Total.ToString("F2")</strong>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            @Html.ActionLink("Proceed to Checkout", "Checkout", "Customer", null, new { @class = "btn btn-primary btn-lg" })
+                            <button class="btn btn-outline-danger" onclick="clearCart()">
+                                <i class="fas fa-trash me-2"></i>Clear Cart
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recommendations -->
+                <div class="card mt-3">
+                    <div class="card-header">
+                        <h6 class="mb-0"><i class="fas fa-thumbs-up me-2"></i>You Might Also Like</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="text-center text-muted">
+                            <i class="fas fa-utensils fa-2x mb-2"></i>
+                            <p class="mb-0">Recommendations coming soon!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <!-- Empty Cart -->
+        <div class="text-center py-5">
+            <i class="fas fa-shopping-cart fa-4x text-muted mb-4"></i>
+            <h3 class="text-muted mb-3">Your cart is empty</h3>
+            <p class="text-muted mb-4">Looks like you haven't added any items to your cart yet.</p>
+            <div class="d-flex justify-content-center gap-3">
+                @Html.ActionLink("Browse Menu", "BrowseMenu", "Customer", null, new { @class = "btn btn-primary btn-lg" })
+                @Html.ActionLink("View Featured Items", "BrowseMenu", "Customer", new { sortBy = "discount" }, new { @class = "btn btn-outline-primary btn-lg" })
+            </div>
+        </div>
+    }
+</div>
+
+@section scripts {
+    <script>
+        function updateCartSummary(response) {
+            document.getElementById('cart-subtotal').innerHTML = '&#8377;' + response.subtotal.toFixed(2);
+            document.getElementById('cart-tax').innerHTML = '&#8377;' + response.taxAmount.toFixed(2);
+
+            const deliveryElement = document.getElementById('cart-delivery');
+            if (response.deliveryCharges === 0) {
+                deliveryElement.innerHTML = '<span class="text-success">FREE</span>';
+            } else {
+                deliveryElement.innerHTML = '&#8377;' + response.deliveryCharges.toFixed(2);
+            }
+
+            document.getElementById('cart-total').innerHTML = '&#8377;' + response.total.toFixed(2);
+
+            // Update cart count in navigation
+            const cartBadge = document.querySelector('.cart-badge');
+            if (cartBadge) {
+                if (response.cartCount > 0) {
+                    cartBadge.textContent = response.cartCount;
+                    cartBadge.style.display = 'flex';
+                } else {
+                    cartBadge.style.display = 'none';
+                }
+            }
+        }
+
+        function updateQuantity(cartItemId, newQuantity) {
+            if (newQuantity < 1) {
+                removeFromCart(cartItemId);
+                return;
+            }
+
+            // Show loading state
+            const quantityInput = document.getElementById('quantity-' + cartItemId);
+            const originalValue = quantityInput.value;
+            quantityInput.disabled = true;
+
+            $.ajax({
+                url: '@Url.Action("UpdateCartItem", "Customer")',
+                type: 'POST',
+                data: {
+                    cartItemId: cartItemId,
+                    quantity: newQuantity,
+                    __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+                },
+                success: function(response) {
+                    if (response.success) {
+                        // Update quantity input
+                        quantityInput.value = newQuantity;
+
+                        // Update item total
+                        const itemPrice = parseFloat(quantityInput.closest('.cart-item').querySelector('[data-price]').getAttribute('data-price'));
+                        const itemTotal = (itemPrice * newQuantity).toFixed(2);
+                        document.getElementById('item-total-' + cartItemId).innerHTML = '&#8377;' + itemTotal;
+
+                        // Update cart summary
+                        updateCartSummary(response);
+
+                        // Show success message
+                        showMessage('Quantity updated successfully!', 'success');
+                    } else {
+                        // Revert quantity
+                        quantityInput.value = originalValue;
+                        showMessage(response.message || 'Failed to update quantity.', 'error');
+                    }
+                },
+                error: function() {
+                    // Revert quantity
+                    quantityInput.value = originalValue;
+                    showMessage('An error occurred while updating quantity.', 'error');
+                },
+                complete: function() {
+                    quantityInput.disabled = false;
+                }
+            });
+        }
+
+        function removeFromCart(cartItemId) {
+            if (!confirm('Are you sure you want to remove this item from your cart?')) {
+                return;
+            }
+
+            // Show loading state
+            const cartItem = document.querySelector(`[data-cart-item-id="${cartItemId}"]`);
+            if (cartItem) {
+                cartItem.style.opacity = '0.5';
+                cartItem.style.pointerEvents = 'none';
+            }
+
+            $.ajax({
+                url: '@Url.Action("RemoveFromCart", "Customer")',
+                type: 'POST',
+                data: {
+                    cartItemId: cartItemId,
+                    __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+                },
+                success: function(response) {
+                    if (response.success) {
+                        // Remove item from DOM
+                        if (cartItem) {
+                            cartItem.remove();
+                        }
+
+                        // Update cart summary
+                        updateCartSummary(response);
+
+                        // Check if cart is empty
+                        if (response.cartCount === 0) {
+                            location.reload(); // Reload to show empty cart message
+                        } else {
+                            showMessage('Item removed from cart successfully!', 'success');
+                        }
+                    } else {
+                        // Restore item state
+                        if (cartItem) {
+                            cartItem.style.opacity = '1';
+                            cartItem.style.pointerEvents = 'auto';
+                        }
+                        showMessage(response.message || 'Failed to remove item from cart.', 'error');
+                    }
+                },
+                error: function() {
+                    // Restore item state
+                    if (cartItem) {
+                        cartItem.style.opacity = '1';
+                        cartItem.style.pointerEvents = 'auto';
+                    }
+                    showMessage('An error occurred while removing item from cart.', 'error');
+                }
+            });
+        }
+
+        function clearCart() {
+            if (!confirm('Are you sure you want to clear your entire cart? This action cannot be undone.')) {
+                return;
+            }
+
+            // Show loading state
+            const clearButton = document.querySelector('button[onclick="clearCart()"]');
+            const originalText = clearButton.innerHTML;
+            clearButton.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Clearing...';
+            clearButton.disabled = true;
+
+            $.ajax({
+                url: '@Url.Action("ClearCart", "Customer")',
+                type: 'POST',
+                data: {
+                    __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+                },
+                success: function(response) {
+                    if (response.success) {
+                        showMessage('Cart cleared successfully!', 'success');
+                        // Reload page to show empty cart
+                        setTimeout(function() {
+                            location.reload();
+                        }, 1000);
+                    } else {
+                        showMessage(response.message || 'Failed to clear cart.', 'error');
+                    }
+                },
+                error: function() {
+                    showMessage('An error occurred while clearing cart.', 'error');
+                },
+                complete: function() {
+                    clearButton.innerHTML = originalText;
+                    clearButton.disabled = false;
+                }
+            });
+        }
+
+        function showMessage(message, type) {
+            // Create alert element
+            const alertClass = type === 'success' ? 'alert-success' : 'alert-danger';
+            const iconClass = type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle';
+
+            const alertHtml = `
+                <div class="alert ${alertClass} alert-dismissible fade show" role="alert">
+                    <i class="fas ${iconClass} me-2"></i>${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            `;
+
+            // Insert at top of container
+            const container = document.querySelector('.container');
+            container.insertAdjacentHTML('afterbegin', alertHtml);
+
+            // Auto-dismiss after 5 seconds
+            setTimeout(function() {
+                const alert = container.querySelector('.alert');
+                if (alert) {
+                    const bsAlert = new bootstrap.Alert(alert);
+                    bsAlert.close();
+                }
+            }, 5000);
+        }
+
+        function applyPromoCode() {
+            const promoCode = document.getElementById('promoCode').value.trim();
+            if (!promoCode) {
+                showMessage('Please enter a promo code.', 'error');
+                return;
+            }
+
+            // Show loading state
+            const applyButton = document.querySelector('button[onclick="applyPromoCode()"]');
+            const originalText = applyButton.innerHTML;
+            applyButton.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Applying...';
+            applyButton.disabled = true;
+
+            // Get current cart total for validation
+            const cartTotal = parseFloat('@Model.Total');
+
+            // Call coupon validation API
+            $.ajax({
+                url: '@Url.Action("ValidateCoupon", "Coupon")',
+                type: 'POST',
+                data: {
+                    couponCode: promoCode,
+                    orderAmount: cartTotal,
+                    __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+                },
+                success: function(response) {
+                    if (response.success) {
+                        // Apply coupon discount
+                        applyCouponDiscount(response.couponData);
+                        showMessage('Coupon applied successfully! You saved ₹' + response.couponData.discountAmount.toFixed(2), 'success');
+
+                        // Store coupon data for checkout
+                        sessionStorage.setItem('appliedCoupon', JSON.stringify(response.couponData));
+
+                        // Disable the promo code input and button
+                        document.getElementById('promoCode').disabled = true;
+                        applyButton.innerHTML = '<i class="fas fa-check me-2"></i>Applied';
+                        applyButton.classList.remove('btn-outline-primary');
+                        applyButton.classList.add('btn-success');
+
+                        // Add remove coupon button
+                        const removeBtn = document.createElement('button');
+                        removeBtn.className = 'btn btn-outline-danger btn-sm ms-2';
+                        removeBtn.innerHTML = '<i class="fas fa-times"></i>';
+                        removeBtn.onclick = removeCoupon;
+                        removeBtn.title = 'Remove coupon';
+                        applyButton.parentNode.appendChild(removeBtn);
+
+                    } else {
+                        showMessage(response.message, 'error');
+                        applyButton.innerHTML = originalText;
+                        applyButton.disabled = false;
+                    }
+                },
+                error: function() {
+                    showMessage('Error applying coupon. Please try again.', 'error');
+                    applyButton.innerHTML = originalText;
+                    applyButton.disabled = false;
+                }
+            });
+        }
+
+        function applyCouponDiscount(couponData) {
+            // Show coupon discount row
+            const discountRow = document.getElementById('coupon-discount-row');
+            const couponCodeSpan = document.getElementById('applied-coupon-code');
+            const discountAmountSpan = document.getElementById('coupon-discount-amount');
+
+            couponCodeSpan.textContent = couponData.couponCode;
+            discountAmountSpan.innerHTML = '-&#8377;' + couponData.discountAmount.toFixed(2);
+            discountRow.style.display = 'flex';
+
+            // Update total
+            const totalElement = document.getElementById('cart-total');
+            totalElement.innerHTML = '&#8377;' + couponData.finalAmount.toFixed(2);
+        }
+
+        function removeCoupon() {
+            // Remove coupon from session
+            sessionStorage.removeItem('appliedCoupon');
+
+            // Hide discount row
+            document.getElementById('coupon-discount-row').style.display = 'none';
+
+            // Reset total
+            const originalTotal = parseFloat('@Model.Total');
+            document.getElementById('cart-total').innerHTML = '&#8377;' + originalTotal.toFixed(2);
+
+            // Reset promo code input and button
+            const promoInput = document.getElementById('promoCode');
+            const applyButton = document.querySelector('button[onclick="applyPromoCode()"]');
+            const removeButton = document.querySelector('button[onclick="removeCoupon()"]');
+
+            promoInput.value = '';
+            promoInput.disabled = false;
+            applyButton.innerHTML = 'Apply Code';
+            applyButton.className = 'btn btn-outline-primary w-100';
+            applyButton.disabled = false;
+
+            if (removeButton) {
+                removeButton.remove();
+            }
+
+            showMessage('Coupon removed successfully.', 'info');
+        }
+
+        // Check for applied coupon on page load
+        $(document).ready(function() {
+            const appliedCoupon = sessionStorage.getItem('appliedCoupon');
+            if (appliedCoupon) {
+                const couponData = JSON.parse(appliedCoupon);
+
+                // Validate that the coupon is still applicable
+                const cartTotal = parseFloat('@Model.Total');
+                if (couponData.finalAmount <= cartTotal) {
+                    document.getElementById('promoCode').value = couponData.couponCode;
+                    applyCouponDiscount(couponData);
+
+                    // Update button state
+                    const applyButton = document.querySelector('button[onclick="applyPromoCode()"]');
+                    document.getElementById('promoCode').disabled = true;
+                    applyButton.innerHTML = '<i class="fas fa-check me-2"></i>Applied';
+                    applyButton.classList.remove('btn-outline-primary');
+                    applyButton.classList.add('btn-success');
+
+                    // Add remove button
+                    const removeBtn = document.createElement('button');
+                    removeBtn.className = 'btn btn-outline-danger btn-sm ms-2';
+                    removeBtn.innerHTML = '<i class="fas fa-times"></i>';
+                    removeBtn.onclick = removeCoupon;
+                    removeBtn.title = 'Remove coupon';
+                    applyButton.parentNode.appendChild(removeBtn);
+                }
+            }
+        });
+
+        // Add CSRF token to all AJAX requests
+        $.ajaxSetup({
+            beforeSend: function(xhr, settings) {
+                if (settings.type === 'POST') {
+                    xhr.setRequestHeader('RequestVerificationToken', $('input[name="__RequestVerificationToken"]').val());
+                }
+            }
+        });
+    </script>
+}

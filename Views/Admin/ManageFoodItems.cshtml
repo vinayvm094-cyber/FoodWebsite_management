@@ -1,0 +1,440 @@
+@model IEnumerable<NammaVeeduRGCET.Models.FoodItem>
+@{
+    ViewBag.Title = "Manage Food Items";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+@Html.AntiForgeryToken()
+
+<style type="text/css">
+    /* Prevent flickering and improve transitions */
+    .table {
+        transition: all 0.3s ease;
+        table-layout: fixed;
+        width: 100%;
+    }
+
+    /* Fixed column widths to prevent layout shifts */
+    .table th:nth-child(1), .table td:nth-child(1) { width: 80px; } /* Image */
+    .table th:nth-child(2), .table td:nth-child(2) { width: 25%; }  /* Name */
+    .table th:nth-child(3), .table td:nth-child(3) { width: 15%; }  /* Category */
+    .table th:nth-child(4), .table td:nth-child(4) { width: 15%; }  /* Price */
+    .table th:nth-child(5), .table td:nth-child(5) { width: 12%; }  /* Stock */
+    .table th:nth-child(6), .table td:nth-child(6) { width: 13%; }  /* Status */
+    .table th:nth-child(7), .table td:nth-child(7) { width: 20%; }  /* Actions */
+
+    .delete-btn, .restore-btn {
+        transition: all 0.2s ease;
+        min-width: 80px;
+    }
+
+    .delete-btn:disabled, .restore-btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+
+    .restore-btn:hover {
+        background-color: #198754;
+        border-color: #198754;
+        color: white;
+    }
+
+    /* Different button sizes for different actions */
+    .btn-group .btn {
+        font-size: 0.8rem;
+        padding: 0.25rem 0.5rem;
+    }
+
+    /* Permanent delete button styling */
+    .btn-outline-danger.delete-btn {
+        border-color: #dc3545;
+        color: #dc3545;
+    }
+
+    .btn-outline-danger.delete-btn:hover {
+        background-color: #dc3545;
+        border-color: #dc3545;
+        color: white;
+    }
+
+    .table tbody tr {
+        transition: background-color 0.2s ease;
+    }
+
+    .table tbody tr:hover {
+        background-color: rgba(0, 123, 255, 0.05);
+    }
+
+    /* Image container styling */
+    .image-container {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: #f8f9fa;
+        border-radius: 0.375rem;
+        overflow: hidden;
+    }
+
+    .image-container img {
+        transition: transform 0.2s ease;
+    }
+
+    .image-container:hover img {
+        transform: scale(1.05);
+    }
+
+    /* Badge styling */
+    .badge {
+        font-size: 0.75em;
+        font-weight: 500;
+    }
+
+    /* Alert animations */
+    .alert {
+        transition: all 0.3s ease;
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .alert.fade {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+
+    .alert.show {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    /* Prevent layout shift during loading */
+    .btn-group {
+        min-width: 120px;
+        display: flex;
+        gap: 0.25rem;
+    }
+
+    /* Smooth hover effects */
+    .btn:hover {
+        transform: translateY(-1px);
+        transition: all 0.2s ease;
+    }
+
+    /* Loading state for table */
+    .table-loading {
+        opacity: 0.7;
+        pointer-events: none;
+    }
+
+    /* Mobile-specific adjustments handled by Bootstrap responsive classes */
+    .table-mobile-optimized th:nth-child(1),
+    .table-mobile-optimized td:nth-child(1) {
+        width: 60px;
+        min-width: 60px;
+    }
+
+    .table-mobile-optimized th:nth-child(2),
+    .table-mobile-optimized td:nth-child(2) {
+        min-width: 150px;
+    }
+
+    /* Ensure buttons don't wrap */
+    .btn-group {
+        white-space: nowrap;
+    }
+
+    .btn-sm {
+        font-size: 0.8rem;
+        padding: 0.25rem 0.5rem;
+    }
+</style>
+
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="text-primary mb-1">
+                <i class="fas fa-utensils me-2"></i>Manage Food Items
+            </h2>
+            <p class="text-muted mb-0">Add, edit, and manage your menu items</p>
+        </div>
+        <div>
+            @Html.ActionLink("Add New Item", "CreateFoodItem", "Admin", null, new { @class = "btn btn-primary" })
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label">Category</label>
+                    <select name="categoryId" class="form-select">
+                        <option value="">All Categories</option>
+                        @if (ViewBag.Categories != null)
+                        {
+                            foreach (var category in (IEnumerable<NammaVeeduRGCET.Models.Category>)ViewBag.Categories)
+                            {
+                                <option value="@category.CategoryId" @(ViewBag.SelectedCategoryId != null && (int)ViewBag.SelectedCategoryId == category.CategoryId ? "selected" : "")>
+                                    @category.CategoryName
+                                </option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Search</label>
+                    <input type="text" name="search" class="form-control" placeholder="Search food items..." value="@ViewBag.SearchTerm">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">&nbsp;</label>
+                    <div>
+                        <button type="submit" class="btn btn-outline-primary">
+                            <i class="fas fa-search me-2"></i>Filter
+                        </button>
+                        <a href="@Url.Action("ManageFoodItems", "Admin")" class="btn btn-outline-secondary">
+                            <i class="fas fa-times me-2"></i>Clear
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Food Items List -->
+    <div class="card">
+        <div class="card-header bg-light">
+            <h5 class="mb-0">Food Items (@(Model?.Count() ?? 0) total)</h5>
+        </div>
+        <div class="card-body p-0">
+            @if (Model != null && Model.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 table-mobile-optimized" id="foodItemsTable">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="text-center">Image</th>
+                                <th>Name & Details</th>
+                                <th class="text-center d-none d-sm-table-cell">Category</th>
+                                <th class="text-center">Price</th>
+                                <th class="text-center d-none d-lg-table-cell">Stock</th>
+                                <th class="text-center d-none d-md-table-cell">Status</th>
+                                <th class="text-center">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="image-container" style="width: 60px; height: 60px; position: relative;">
+                                            <img src="@(item.FoodImage != null && item.FoodImage.StartsWith("http") ? item.FoodImage : Url.Content("~/Images/FoodItems/" + (item.FoodImage ?? "default.jpg")))"
+                                                 alt="@item.FoodName"
+                                                 class="rounded img-fluid"
+                                                 style="width: 100%; height: 100%; object-fit: cover; border: 1px solid #dee2e6;"
+                                                 onerror="handleImageError(this)"
+                                                 loading="lazy">
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div>
+                                            <strong>@item.FoodName</strong>
+                                            @if (item.IsVegetarian)
+                                            {
+                                                <span class="badge bg-success ms-1">
+                                                    <i class="fas fa-leaf me-1"></i>Veg
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-danger ms-1">
+                                                    <i class="fas fa-drumstick-bite me-1"></i>Non-Veg
+                                                </span>
+                                            }
+                                            @if (item.IsSpicy)
+                                            {
+                                                <span class="badge bg-warning ms-1">
+                                                    <i class="fas fa-fire me-1"></i>Spicy
+                                                </span>
+                                            }
+                                            <br>
+                                            <small class="text-muted">@(item.Description?.Length > 50 ? item.Description.Substring(0, 50) + "..." : item.Description)</small>
+                                        </div>
+                                    </td>
+                                    <td class="text-center d-none d-sm-table-cell">
+                                        @if (item.Category != null)
+                                        {
+                                            <span class="badge bg-info">@item.Category.CategoryName</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">No Category</span>
+                                        }
+                                    </td>
+                                    <td class="text-center">
+                                        @if (item.DiscountPercentage > 0)
+                                        {
+                                            <div>
+                                                <span class="text-decoration-line-through text-muted small">₹@item.Price.ToString("F2")</span>
+                                                <br>
+                                                <strong class="text-success">₹@item.DiscountedPrice.ToString("F2")</strong>
+                                                <br><small class="badge bg-danger">@item.DiscountPercentage% OFF</small>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <strong>₹@item.Price.ToString("F2")</strong>
+                                        }
+                                    </td>
+                                    <td class="text-center d-none d-lg-table-cell">
+                                        <span class="badge bg-@(item.StockQuantity > 20 ? "success" : item.StockQuantity > 5 ? "warning" : "danger")">
+                                            @item.StockQuantity units
+                                        </span>
+                                    </td>
+                                    <td class="text-center d-none d-md-table-cell">
+                                        <span class="badge bg-@(item.IsAvailable ? "success" : "secondary")">
+                                            @(item.IsAvailable ? "Available" : "Unavailable")
+                                        </span>
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="btn-group" role="group">
+                                            @Html.ActionLink("Edit", "EditFoodItem", "Admin", new { id = item.FoodItemId }, new { @class = "btn btn-sm btn-outline-primary", title = "Edit " + item.FoodName })
+                                            <button type="button"
+                                                    class="btn btn-sm btn-outline-danger delete-btn"
+                                                    onclick="deleteItem(@item.FoodItemId, '@Html.Raw(Html.Encode(item.FoodName).Replace("'", "\\'"))')"
+                                                    data-item-id="@item.FoodItemId"
+                                                    data-item-name="@item.FoodName"
+                                                    title="Delete @item.FoodName">
+                                                <i class="fas fa-trash-alt me-1"></i>Delete
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5">
+                    <i class="fas fa-utensils fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">No Food Items Found</h5>
+                    <p class="text-muted">Start by adding your first food item to the menu.</p>
+                    @Html.ActionLink("Add First Item", "CreateFoodItem", "Admin", null, new { @class = "btn btn-primary" })
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        function deleteItem(itemId, itemName) {
+            // Prevent multiple clicks
+            if (window.deleteInProgress) {
+                return false;
+            }
+
+            if (confirm('Are you sure you want to delete "' + itemName + '"?\n\nThis will permanently remove it from the database.')) {
+                window.deleteInProgress = true;
+
+                // Get the button that was clicked
+                var deleteBtn = $('button[data-item-id="' + itemId + '"].delete-btn');
+                var originalText = deleteBtn.html();
+
+                // Show loading state
+                deleteBtn.html('<i class="fas fa-spinner fa-spin"></i> Deleting...');
+                deleteBtn.prop('disabled', true);
+
+                // Use AJAX to prevent page flickering
+                $.ajax({
+                    url: '@Url.Action("DeleteFoodItem", "Admin")',
+                    type: 'POST',
+                    data: {
+                        id: itemId,
+                        __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+                    },
+                    success: function(response) {
+                        // Reload the page to show updated list and messages
+                        window.location.reload();
+                    },
+                    error: function(xhr, status, error) {
+                        console.error('Delete error:', error);
+                        alert('An error occurred while deleting the item. Please try again.');
+
+                        // Reset button state
+                        deleteBtn.html(originalText);
+                        deleteBtn.prop('disabled', false);
+                        window.deleteInProgress = false;
+                    }
+                });
+            }
+            return false;
+        }
+
+        // Image error handling
+        function handleImageError(img) {
+            // Create a placeholder div
+            var placeholder = document.createElement('div');
+            placeholder.className = 'image-placeholder d-flex align-items-center justify-content-center';
+            placeholder.style.cssText = 'width: 100%; height: 100%; background-color: #f8f9fa; border: 1px solid #dee2e6; border-radius: 0.375rem; color: #6c757d; font-size: 12px; text-align: center;';
+            placeholder.innerHTML = '<i class="fas fa-image"></i><br><small>No Image</small>';
+
+            // Replace the image with the placeholder
+            img.parentNode.replaceChild(placeholder, img);
+        }
+
+        // Reset progress flags on page load
+        $(document).ready(function() {
+            window.deleteInProgress = false;
+
+            // Add smooth transitions to prevent flickering
+            $('table').addClass('table-hover');
+
+            // Preload images for better performance
+            $('img[loading="lazy"]').each(function() {
+                var img = new Image();
+                img.src = this.src;
+            });
+
+            // Handle any success/error messages
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <text>
+                showAlert('success', '@Html.Raw(TempData["SuccessMessage"])');
+                </text>
+            }
+
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <text>
+                showAlert('danger', '@Html.Raw(TempData["ErrorMessage"])');
+                </text>
+            }
+
+            // Add loading state management for AJAX operations
+            $(document).ajaxStart(function() {
+                $('.table').addClass('table-loading');
+            }).ajaxStop(function() {
+                $('.table').removeClass('table-loading');
+            });
+        });
+
+        function showAlert(type, message) {
+            var alertClass = type === 'success' ? 'alert-success' : 'alert-danger';
+            var iconClass = type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle';
+
+            var alertHtml = '<div class="alert ' + alertClass + ' alert-dismissible fade show" role="alert">' +
+                '<i class="fas ' + iconClass + ' me-2"></i>' + message +
+                '<button type="button" class="btn-close" data-bs-dismiss="alert"></button>' +
+                '</div>';
+
+            $('.container').prepend(alertHtml);
+
+            // Auto-hide after 5 seconds
+            setTimeout(function() {
+                $('.alert').fadeOut();
+            }, 5000);
+        }
+    </script>
+}

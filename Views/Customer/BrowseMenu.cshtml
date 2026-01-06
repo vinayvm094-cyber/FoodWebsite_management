@@ -1,0 +1,349 @@
+@model IEnumerable<NammaVeeduRGCET.Models.FoodItem>
+@using NammaVeeduRGCET.Models
+@{
+    ViewBag.Title = "Browse Menu";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container py-5">
+    <!-- Page Header -->
+    <div class="text-center mb-5">
+        <h1 class="section-title">Browse Our Menu</h1>
+        <p class="lead text-muted">Discover and order from our delicious selection</p>
+    </div>
+
+    <!-- Filters Section -->
+    <div class="row mb-4">
+        <div class="col-lg-3">
+            <div class="category-filter">
+                <h5><i class="fas fa-filter me-2"></i>Filter by Category</h5>
+                <div class="list-group list-group-flush">
+                    @Html.ActionLink("All Items", "BrowseMenu", "Customer", null, new { @class = ViewBag.SelectedCategoryId == null ? "list-group-item list-group-item-action active" : "list-group-item list-group-item-action" })
+                    @foreach (var category in (IEnumerable<Category>)ViewBag.Categories)
+                    {
+                        @Html.ActionLink((string)category.CategoryName, "BrowseMenu", "Customer", new { categoryId = (int)category.CategoryId }, new { @class = ViewBag.SelectedCategoryId != null && (int)ViewBag.SelectedCategoryId == category.CategoryId ? "list-group-item list-group-item-action active" : "list-group-item list-group-item-action" })
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-9">
+            <!-- Search and Sort -->
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    @using (Html.BeginForm("BrowseMenu", "Customer", FormMethod.Get, new { @class = "d-flex" }))
+                    {
+                        <input type="text" name="search" class="form-control search-box me-2" placeholder="Search for food items..." value="@ViewBag.SearchTerm">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    }
+                </div>
+                <div class="col-md-3">
+                    @using (Html.BeginForm("BrowseMenu", "Customer", FormMethod.Get, new { id = "sortForm" }))
+                    {
+                        <select name="sortBy" class="form-select" onchange="document.getElementById('sortForm').submit();">
+                            <option value="">Sort by...</option>
+                            <option value="name" @(ViewBag.SortBy == "name" ? "selected" : "")>Name (A-Z)</option>
+                            <option value="price-low" @(ViewBag.SortBy == "price-low" ? "selected" : "")>Price (Low to High)</option>
+                            <option value="price-high" @(ViewBag.SortBy == "price-high" ? "selected" : "")>Price (High to Low)</option>
+                            <option value="discount" @(ViewBag.SortBy == "discount" ? "selected" : "")>Discount</option>
+                        </select>
+                        if (ViewBag.SelectedCategoryId != null)
+                        {
+                            <input type="hidden" name="categoryId" value="@ViewBag.SelectedCategoryId" />
+                        }
+                        if (!string.IsNullOrEmpty(ViewBag.SearchTerm))
+                        {
+                            <input type="hidden" name="search" value="@ViewBag.SearchTerm" />
+                        }
+                    }
+                </div>
+                <div class="col-md-3">
+                    @Html.ActionLink("View Cart", "ViewCart", "Customer", null, new { @class = "btn btn-success w-100" })
+                    <small class="text-muted d-block text-center mt-1">
+                        <span id="cartCount">@ViewBag.CartCount</span> items
+                    </small>
+                </div>
+            </div>
+
+            <!-- Food Items Grid -->
+            <div class="row" id="foodItemsContainer">
+                @if (Model != null && Model.Any())
+                {
+                    foreach (var item in Model)
+                    {
+                        <div class="col-lg-4 col-md-6 mb-4">
+                            <div class="card food-item-card h-100">
+                                @if (item.DiscountPercentage > 0)
+                                {
+                                    <div class="discount-badge">
+                                        @item.DiscountPercentage% OFF
+                                    </div>
+                                }
+                                
+                                <div class="food-image-container">
+                                    <img src="@(item.FoodImage != null && item.FoodImage.StartsWith("http") ? item.FoodImage : Url.Content("~/Images/FoodItems/" + (item.FoodImage ?? "default.jpg")))"
+                                         class="card-img-top food-image"
+                                         alt="@item.FoodName"
+                                         loading="lazy"
+                                         onerror="this.src='@Url.Content("~/Images/FoodItems/default.jpg")'" />
+                                </div>
+                                
+                                <div class="card-body d-flex flex-column">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <h5 class="card-title mb-0">@item.FoodName</h5>
+                                        <div class="food-badges">
+                                            @if (item.IsVegetarian)
+                                            {
+                                                <span class="badge bg-success me-1">
+                                                    <i class="fas fa-leaf me-1"></i>Veg
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-danger me-1">
+                                                    <i class="fas fa-drumstick-bite me-1"></i>Non-Veg
+                                                </span>
+                                            }
+                                            @if (item.IsSpicy)
+                                            {
+                                                <span class="badge bg-warning">
+                                                    <i class="fas fa-fire me-1"></i>Spicy
+                                                </span>
+                                            }
+                                        </div>
+                                    </div>
+                                    <p class="card-text text-muted flex-grow-1">@item.Description</p>
+                                    
+                                    <div class="price-section mb-3">
+                                        @if (item.DiscountPercentage > 0)
+                                        {
+                                            <span class="current-price">₹@item.DiscountedPrice.ToString("F2")</span>
+                                            <span class="original-price">₹@item.Price.ToString("F2")</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="current-price">₹@item.Price.ToString("F2")</span>
+                                        }
+                                    </div>
+                                    
+                                    <div class="stock-info mb-2">
+                                        @if (item.StockQuantity > 0)
+                                        {
+                                            <small class="text-success">
+                                                <i class="fas fa-check-circle me-1"></i>In Stock (@item.StockQuantity available)
+                                            </small>
+                                        }
+                                        else
+                                        {
+                                            <small class="text-danger">
+                                                <i class="fas fa-times-circle me-1"></i>Out of Stock
+                                            </small>
+                                        }
+                                    </div>
+                                    
+                                    <div class="card-actions">
+                                        @if (item.StockQuantity > 0)
+                                        {
+                                            <div class="quantity-controls mb-2">
+                                                <label class="form-label">Quantity:</label>
+                                                <div class="input-group input-group-sm">
+                                                    <button class="btn btn-outline-secondary" type="button" onclick="decreaseQuantity(@item.FoodItemId)">-</button>
+                                                    <input type="number" class="form-control text-center" id="quantity_@item.FoodItemId" value="1" min="1" max="@item.StockQuantity">
+                                                    <button class="btn btn-outline-secondary" type="button" onclick="increaseQuantity(@item.FoodItemId, @item.StockQuantity)">+</button>
+                                                </div>
+                                            </div>
+                                            
+                                            <button class="btn btn-primary w-100" onclick="addToCart(@item.FoodItemId)">
+                                                <i class="fas fa-cart-plus me-2"></i>Add to Cart
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <button class="btn btn-secondary w-100" disabled>
+                                                <i class="fas fa-times me-2"></i>Out of Stock
+                                            </button>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="col-12">
+                        <div class="text-center py-5">
+                            <i class="fas fa-utensils fa-3x text-muted mb-3"></i>
+                            <h4 class="text-muted">No food items found</h4>
+                            <p class="text-muted">Try adjusting your search or filter criteria.</p>
+                            @Html.ActionLink("View All Items", "BrowseMenu", "Customer", null, new { @class = "btn btn-primary" })
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section styles {
+    <style>
+        .food-item-card {
+            transition: transform 0.2s, box-shadow 0.2s;
+            border: none;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .food-item-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+        }
+        
+        .food-image-container {
+            position: relative;
+            height: 200px;
+            overflow: hidden;
+        }
+        
+        .food-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .discount-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #dc3545;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            z-index: 2;
+        }
+        
+        .current-price {
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: #28a745;
+        }
+        
+        .original-price {
+            font-size: 1rem;
+            text-decoration: line-through;
+            color: #6c757d;
+            margin-left: 10px;
+        }
+        
+        .category-filter .list-group-item {
+            border: none;
+            padding: 10px 15px;
+        }
+        
+        .category-filter .list-group-item.active {
+            background-color: #007bff;
+            border-color: #007bff;
+        }
+        
+        .search-box {
+            border-radius: 25px;
+        }
+        
+        .quantity-controls .input-group {
+            max-width: 120px;
+        }
+
+        .food-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.25rem;
+        }
+
+        .food-badges .badge {
+            font-size: 0.7rem;
+            font-weight: 500;
+        }
+
+        .food-badges .badge i {
+            font-size: 0.6rem;
+        }
+    </style>
+}
+
+@section scripts {
+    <script>
+        function increaseQuantity(foodItemId, maxQuantity) {
+            var input = document.getElementById('quantity_' + foodItemId);
+            var currentValue = parseInt(input.value);
+            if (currentValue < maxQuantity) {
+                input.value = currentValue + 1;
+            }
+        }
+        
+        function decreaseQuantity(foodItemId) {
+            var input = document.getElementById('quantity_' + foodItemId);
+            var currentValue = parseInt(input.value);
+            if (currentValue > 1) {
+                input.value = currentValue - 1;
+            }
+        }
+        
+        function addToCart(foodItemId) {
+            var quantity = parseInt(document.getElementById('quantity_' + foodItemId).value);
+            
+            $.ajax({
+                url: '@Url.Action("AddToCart", "Customer")',
+                type: 'POST',
+                data: {
+                    foodItemId: foodItemId,
+                    quantity: quantity,
+                    __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+                },
+                success: function(response) {
+                    if (response.success) {
+                        // Update cart count
+                        $('#cartCount').text(response.cartCount);
+                        
+                        // Show success message
+                        showToast('Item added to cart successfully!', 'success');
+                        
+                        // Reset quantity to 1
+                        document.getElementById('quantity_' + foodItemId).value = 1;
+                    } else {
+                        showToast(response.message || 'Failed to add item to cart', 'error');
+                    }
+                },
+                error: function() {
+                    showToast('An error occurred while adding item to cart', 'error');
+                }
+            });
+        }
+        
+        function showToast(message, type) {
+            // Simple toast notification
+            var toast = $('<div class="alert alert-' + (type === 'success' ? 'success' : 'danger') + ' alert-dismissible fade show position-fixed" style="top: 20px; right: 20px; z-index: 9999;">' +
+                '<button type="button" class="btn-close" data-bs-dismiss="alert"></button>' +
+                message + '</div>');
+            
+            $('body').append(toast);
+            
+            setTimeout(function() {
+                toast.alert('close');
+            }, 3000);
+        }
+    </script>
+}
+
+@Html.AntiForgeryToken()
+
+<!-- Loading Overlay -->
+<div id="loadingOverlay" class="d-none position-fixed w-100 h-100" style="top: 0; left: 0; background: rgba(0,0,0,0.5); z-index: 9999;">
+    <div class="d-flex justify-content-center align-items-center h-100">
+        <div class="spinner-border text-light" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+    </div>
+</div>

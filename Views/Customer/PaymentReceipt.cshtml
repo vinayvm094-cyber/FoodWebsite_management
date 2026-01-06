@@ -1,0 +1,276 @@
+@model NammaVeeduRGCET.Models.PaymentReceiptViewModel
+@{
+    ViewBag.Title = "Payment Receipt";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Receipt -->
+            <div class="card receipt-card" id="receiptContent">
+                <div class="card-body p-4">
+                    <!-- Header -->
+                    <div class="text-center mb-4">
+                        <h2 class="text-primary mb-1">@Model.CompanyName</h2>
+                        <p class="text-muted mb-1">@Model.CompanyAddress</p>
+                        <p class="text-muted mb-1">Phone: @Model.CompanyPhone | Email: @Model.CompanyEmail</p>
+                        <hr class="my-3">
+                        <h4 class="text-success">PAYMENT RECEIPT</h4>
+                        <p class="text-muted">Receipt #@Model.ReceiptNumber</p>
+                    </div>
+
+                    <!-- Receipt Details -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h6 class="text-primary">Bill To:</h6>
+                            <p class="mb-1"><strong>@Model.Customer.FullName</strong></p>
+                            <p class="mb-1">@Model.Customer.Email</p>
+                            <p class="mb-1">@Model.Customer.PhoneNumber</p>
+                            @if (!string.IsNullOrEmpty(Model.Order.DeliveryAddress))
+                            {
+                                <p class="mb-0">@Model.Order.DeliveryAddress</p>
+                            }
+                        </div>
+                        <div class="col-md-6 text-md-end">
+                            <h6 class="text-primary">Receipt Details:</h6>
+                            <p class="mb-1"><strong>Receipt Date:</strong> @Model.GeneratedDate.ToString("MMM dd, yyyy")</p>
+                            <p class="mb-1"><strong>Order Number:</strong> @Model.Order.OrderNumber</p>
+                            <p class="mb-1"><strong>Order Date:</strong> @Model.Order.OrderDate.ToString("MMM dd, yyyy")</p>
+                            <p class="mb-0"><strong>Transaction ID:</strong> <code>@Model.Payment.TransactionId</code></p>
+                        </div>
+                    </div>
+
+                    <!-- Payment Information -->
+                    <div class="payment-info mb-4">
+                        <h6 class="text-primary mb-3">Payment Information</h6>
+                        <div class="row">
+                            <div class="col-md-3">
+                                <strong>Payment Method:</strong>
+                            </div>
+                            <div class="col-md-3">
+                                <i class="@Model.Payment.PaymentMethodIcon me-2"></i>@Model.Payment.PaymentMethod
+                            </div>
+                            <div class="col-md-3">
+                                <strong>Payment Status:</strong>
+                            </div>
+                            <div class="col-md-3">
+                                <span class="badge @Model.Payment.StatusBadgeClass">
+                                    <i class="@Model.Payment.StatusIcon me-1"></i>@Model.Payment.PaymentStatus
+                                </span>
+                            </div>
+                        </div>
+                        <div class="row mt-2">
+                            <div class="col-md-3">
+                                <strong>Payment Date:</strong>
+                            </div>
+                            <div class="col-md-3">
+                                @Model.Payment.PaymentDate.ToString("MMM dd, yyyy hh:mm tt")
+                            </div>
+                            @if (!string.IsNullOrEmpty(Model.Payment.MaskedCardNumber))
+                            {
+                                <div class="col-md-3">
+                                    <strong>Card Number:</strong>
+                                </div>
+                                <div class="col-md-3">
+                                    @Model.Payment.MaskedCardNumber
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- Order Items -->
+                    <div class="order-items mb-4">
+                        <h6 class="text-primary mb-3">Order Items</h6>
+                        <div class="table-responsive">
+                            <table class="table table-borderless">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Item</th>
+                                        <th class="text-center">Qty</th>
+                                        <th class="text-end">Unit Price</th>
+                                        <th class="text-end">Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model.OrderItems)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <strong>@item.FoodName</strong>
+                                                @if (!string.IsNullOrEmpty(item.SpecialInstructions))
+                                                {
+                                                    <br><small class="text-muted">Note: @item.SpecialInstructions</small>
+                                                }
+                                            </td>
+                                            <td class="text-center">@item.Quantity</td>
+                                            <td class="text-end">₹@item.UnitPrice.ToString("F2")</td>
+                                            <td class="text-end">₹@item.TotalPrice.ToString("F2")</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Order Summary -->
+                    <div class="order-summary">
+                        <div class="row">
+                            <div class="col-md-6 offset-md-6">
+                                <table class="table table-borderless">
+                                    <tr>
+                                        <td><strong>Subtotal:</strong></td>
+                                        <td class="text-end">₹@((Model.Order.TotalAmount - Model.Order.DeliveryFee).ToString("F2"))</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Delivery Fee:</strong></td>
+                                        <td class="text-end">₹@Model.Order.DeliveryFee.ToString("F2")</td>
+                                    </tr>
+                                    @if (Model.Order.DiscountAmount > 0)
+                                    {
+                                        <tr class="text-success">
+                                            <td><strong>Discount:</strong></td>
+                                            <td class="text-end">-₹@Model.Order.DiscountAmount.ToString("F2")</td>
+                                        </tr>
+                                    }
+                                    <tr class="table-success">
+                                        <td><strong>Total Paid:</strong></td>
+                                        <td class="text-end"><strong>₹@Model.Payment.Amount.ToString("F2")</strong></td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Footer -->
+                    <div class="text-center mt-4 pt-3 border-top">
+                        <p class="text-muted mb-2">Thank you for your business!</p>
+                        <p class="text-muted small mb-0">
+                            This is a computer-generated receipt. For any queries, please contact us at @Model.CompanyPhone or @Model.CompanyEmail
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="text-center mt-4">
+                <button class="btn btn-primary me-2" onclick="printReceipt()">
+                    <i class="fas fa-print me-2"></i>Print Receipt
+                </button>
+                <button class="btn btn-success me-2" onclick="downloadReceipt()">
+                    <i class="fas fa-download me-2"></i>Download PDF
+                </button>
+                <a href="@Url.Action("MyOrders", "Customer")" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Orders
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section styles {
+    <style>
+        .receipt-card {
+            border: 2px solid #dee2e6;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .receipt-card .card-body {
+            background-color: #fff;
+        }
+        
+        .table th {
+            border-top: none;
+            font-weight: 600;
+            color: #495057;
+        }
+        
+        .table td {
+            border-top: 1px solid #e9ecef;
+            vertical-align: middle;
+        }
+        
+        .table-borderless td,
+        .table-borderless th {
+            border: none;
+        }
+        
+        .payment-info,
+        .order-items,
+        .order-summary {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #e9ecef;
+        }
+        
+        code {
+            background-color: #e9ecef;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.9em;
+        }
+        
+        .badge {
+            font-size: 0.8em;
+        }
+        
+        @@media print {
+            .container {
+                max-width: none !important;
+                padding: 0 !important;
+            }
+
+            .btn,
+            .no-print {
+                display: none !important;
+            }
+
+            .receipt-card {
+                border: none !important;
+                box-shadow: none !important;
+            }
+
+            .card-body {
+                padding: 0 !important;
+            }
+
+            body {
+                font-size: 12px;
+            }
+        }
+        
+        .text-primary {
+            color: #007bff !important;
+        }
+        
+        .text-success {
+            color: #28a745 !important;
+        }
+        
+        .border-top {
+            border-top: 2px solid #dee2e6 !important;
+        }
+    </style>
+}
+
+@section scripts {
+    <script>
+        function printReceipt() {
+            window.print();
+        }
+        
+        function downloadReceipt() {
+            // For now, just print
+            // In production, you would generate a PDF server-side
+            alert('PDF download feature will be available soon. Please use Print for now.');
+            printReceipt();
+        }
+        
+        // Auto-print option
+        $(document).ready(function() {
+            // Uncomment the line below to auto-print when page loads
+            // setTimeout(function() { window.print(); }, 1000);
+        });
+    </script>
+}

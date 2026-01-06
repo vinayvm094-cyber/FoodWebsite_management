@@ -1,0 +1,557 @@
+@model IEnumerable<NammaVeeduRGCET.Models.FoodItem>
+@{
+    ViewBag.Title = "Stock Management";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<style>
+    /* Fix double layer issue in stock management */
+    .stock-management-table {
+        border-collapse: separate !important;
+        border-spacing: 0 !important;
+        background-color: #fff !important;
+        position: relative !important;
+        z-index: 1 !important;
+    }
+
+    .stock-management-table tbody tr {
+        background-color: transparent !important;
+        position: relative !important;
+    }
+
+    .stock-management-table tbody tr:nth-child(odd) {
+        background-color: transparent !important;
+    }
+
+    .stock-management-table tbody tr:nth-child(even) {
+        background-color: rgba(0, 0, 0, 0.05) !important;
+    }
+
+    .stock-management-table tbody tr:hover {
+        background-color: rgba(0, 0, 0, 0.075) !important;
+    }
+
+    .stock-management-table td {
+        background-color: inherit !important;
+        border: 1px solid #dee2e6 !important;
+        position: relative !important;
+        padding: 0.75rem !important;
+    }
+
+    /* Fix table-danger and table-warning double rendering */
+    .stock-management-table .table-danger td {
+        background-color: #f8d7da !important;
+        border-color: #f5c6cb !important;
+    }
+
+    .stock-management-table .table-warning td {
+        background-color: #fff3cd !important;
+        border-color: #ffeaa7 !important;
+    }
+
+    /* Price column specific styling */
+    .stock-management-table th:nth-child(6),
+    .stock-management-table td:nth-child(6) {
+        width: 120px !important;
+        min-width: 120px !important;
+        max-width: 120px !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        text-align: right !important;
+        padding-right: 15px !important;
+    }
+
+    /* Price text styling */
+    .price-display {
+        font-weight: bold !important;
+        color: #28a745 !important;
+        font-size: 14px !important;
+    }
+
+    .price-sale {
+        font-size: 12px !important;
+        color: #dc3545 !important;
+        font-weight: normal !important;
+    }
+
+    /* Force single layer with transform */
+    .stock-management-table {
+        transform: translateZ(0) !important;
+        -webkit-transform: translateZ(0) !important;
+        will-change: transform !important;
+    }
+
+    /* Prevent any Bootstrap pseudo-elements */
+    .stock-management-table *::before,
+    .stock-management-table *::after {
+        display: none !important;
+    }
+
+    /* Force hardware acceleration for single layer */
+    .table-responsive {
+        transform: translate3d(0, 0, 0) !important;
+        -webkit-transform: translate3d(0, 0, 0) !important;
+    }
+</style>
+
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="text-primary mb-1">
+                <i class="fas fa-boxes me-2"></i>Stock Management
+            </h2>
+            <p class="text-muted mb-0">Monitor and update food item inventory</p>
+        </div>
+        <div>
+            <button class="btn btn-outline-primary" onclick="refreshStock()">
+                <i class="fas fa-sync-alt me-2"></i>Refresh
+            </button>
+        </div>
+    </div>
+
+    <!-- Stock Alerts -->
+    @if (Model != null && Model.Any(item => item.StockQuantity <= 10))
+    {
+        <div class="alert alert-warning">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            <strong>Low Stock Alert!</strong> 
+            @Model.Count(item => item.StockQuantity <= 10) items are running low on stock.
+        </div>
+    }
+
+    <!-- Stock Overview -->
+    <div class="row mb-4">
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card bg-success text-white">
+                <div class="card-body text-center">
+                    <i class="fas fa-check-circle fa-2x mb-2"></i>
+                    <h4>@(Model?.Count(item => item.StockQuantity > 20) ?? 0)</h4>
+                    <small>Well Stocked</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body text-center">
+                    <i class="fas fa-exclamation-triangle fa-2x mb-2"></i>
+                    <h4>@(Model?.Count(item => item.StockQuantity > 5 && item.StockQuantity <= 20) ?? 0)</h4>
+                    <small>Medium Stock</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card bg-danger text-white">
+                <div class="card-body text-center">
+                    <i class="fas fa-times-circle fa-2x mb-2"></i>
+                    <h4>@(Model?.Count(item => item.StockQuantity <= 5) ?? 0)</h4>
+                    <small>Low Stock</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card bg-secondary text-white">
+                <div class="card-body text-center">
+                    <i class="fas fa-ban fa-2x mb-2"></i>
+                    <h4>@(Model?.Count(item => item.StockQuantity == 0) ?? 0)</h4>
+                    <small>Out of Stock</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stock Items List -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">Food Items Stock Status</h5>
+        </div>
+        <div class="card-body p-0">
+            @if (Model != null && Model.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 stock-management-table">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Image</th>
+                                <th>Food Item</th>
+                                <th>Category</th>
+                                <th>Current Stock</th>
+                                <th>Status</th>
+                                <th>Price</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.OrderBy(i => i.StockQuantity))
+                            {
+                                <tr class="@(item.StockQuantity <= 5 ? "table-danger" : item.StockQuantity <= 20 ? "table-warning" : "")" data-food-id="@item.FoodItemId">
+                                    <td>
+                                        <img src="@(item.FoodImage != null && item.FoodImage.StartsWith("http") ? item.FoodImage : Url.Content("~/Images/FoodItems/" + (item.FoodImage ?? "default.jpg")))"
+                                             alt="@item.FoodName"
+                                             class="rounded stock-image"
+                                             style="width: 50px; height: 50px; object-fit: cover;"
+                                             loading="lazy"
+                                             onload="this.style.opacity='1'"
+                                             onerror="handleImageError(this, 'small')">
+                                    </td>
+                                    <td>
+                                        <strong>@item.FoodName</strong>
+                                        <br>
+                                        <small class="text-muted">ID: @item.FoodItemId</small>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-info">@(item.Category != null ? item.Category.CategoryName : "No Category")</span>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <input type="number" 
+                                                   class="form-control form-control-sm me-2" 
+                                                   style="width: 80px;" 
+                                                   value="@item.StockQuantity" 
+                                                   min="0" 
+                                                   id="stock-@item.FoodItemId">
+                                            <button class="btn btn-sm btn-outline-primary" 
+                                                    onclick="updateStock(@item.FoodItemId)">
+                                                <i class="fas fa-save"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        @if (item.StockQuantity == 0)
+                                        {
+                                            <span class="badge bg-secondary stock-status">Out of Stock</span>
+                                        }
+                                        else if (item.StockQuantity <= 5)
+                                        {
+                                            <span class="badge bg-danger stock-status">Critical</span>
+                                        }
+                                        else if (item.StockQuantity <= 20)
+                                        {
+                                            <span class="badge bg-warning stock-status">Low</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-success stock-status">Good</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <div class="price-display">₹@item.Price.ToString("F2")</div>
+                                        @if (item.DiscountPercentage > 0)
+                                        {
+                                            <div class="price-sale">₹@item.DiscountedPrice.ToString("F2") (Sale)</div>
+                                        }
+                                    </td>
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            @Html.ActionLink("Edit", "EditFoodItem", "Admin", new { id = item.FoodItemId }, new { @class = "btn btn-sm btn-outline-primary" })
+                                            <button class="btn btn-sm btn-outline-success" onclick="quickRestock(@item.FoodItemId, 50)">
+                                                +50
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5">
+                    <i class="fas fa-boxes fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">No Items Found</h5>
+                    <p class="text-muted">No food items available for stock management.</p>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-bolt me-2"></i>Quick Actions
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <button class="btn btn-success w-100" onclick="bulkRestock()">
+                                <i class="fas fa-plus me-2"></i>Bulk Restock
+                            </button>
+                        </div>
+                        <div class="col-md-4">
+                            <button class="btn btn-warning w-100" onclick="generateStockReport()">
+                                <i class="fas fa-file-alt me-2"></i>Stock Report
+                            </button>
+                        </div>
+                        <div class="col-md-4">
+                            <button class="btn btn-info w-100" onclick="exportStockData()">
+                                <i class="fas fa-download me-2"></i>Export Data
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        // Debounce object to prevent rapid updates
+        var updateTimeouts = {};
+
+        function updateStock(foodItemId) {
+            var stockInput = document.getElementById('stock-' + foodItemId);
+            var newQuantity = parseInt(stockInput.value);
+            var updateButton = document.querySelector(`button[onclick="updateStock(${foodItemId})"]`);
+
+            // Clear any existing timeout for this item
+            if (updateTimeouts[foodItemId]) {
+                clearTimeout(updateTimeouts[foodItemId]);
+            }
+
+            // Validate input
+            if (isNaN(newQuantity) || newQuantity < 0) {
+                toastr.error('Please enter a valid stock quantity (0 or greater)');
+                return;
+            }
+
+            // Check if button is already disabled (update in progress)
+            if (updateButton.disabled) {
+                return;
+            }
+
+            // Show loading state
+            updateButton.disabled = true;
+            updateButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+            stockInput.disabled = true;
+
+            $.ajax({
+                url: '@Url.Action("UpdateStock", "Admin")',
+                type: 'POST',
+                data: {
+                    foodItemId: foodItemId,
+                    quantity: newQuantity,
+                    __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+                },
+                success: function(response) {
+                    if (response.success) {
+                        toastr.success('Stock updated successfully!');
+                        updateStockUI(foodItemId, newQuantity);
+                    } else {
+                        toastr.error(response.message || 'Failed to update stock');
+                    }
+                },
+                error: function() {
+                    toastr.error('An error occurred while updating stock');
+                },
+                complete: function() {
+                    // Reset button and input state
+                    updateButton.disabled = false;
+                    updateButton.innerHTML = '<i class="fas fa-save"></i>';
+                    stockInput.disabled = false;
+                }
+            });
+        }
+        
+        function updateStockUI(foodItemId, newQuantity) {
+            // Update the input value smoothly
+            var stockInput = document.getElementById('stock-' + foodItemId);
+            if (stockInput) {
+                stockInput.value = newQuantity;
+            }
+
+            // Update status badge with smooth transition
+            var statusCell = document.querySelector(`tr[data-food-id="${foodItemId}"] .stock-status`);
+            if (statusCell) {
+                var badgeClass, badgeText;
+                if (newQuantity == 0) {
+                    badgeClass = 'bg-secondary';
+                    badgeText = 'Out of Stock';
+                } else if (newQuantity <= 5) {
+                    badgeClass = 'bg-danger';
+                    badgeText = 'Critical';
+                } else if (newQuantity <= 20) {
+                    badgeClass = 'bg-warning';
+                    badgeText = 'Low';
+                } else {
+                    badgeClass = 'bg-success';
+                    badgeText = 'Good';
+                }
+
+                // Smooth badge update
+                statusCell.style.opacity = '0.5';
+                setTimeout(() => {
+                    statusCell.className = `badge ${badgeClass} stock-status`;
+                    statusCell.textContent = badgeText;
+                    statusCell.style.opacity = '1';
+                }, 150);
+            }
+
+            // Update row background color with smooth animation
+            var row = document.querySelector(`tr[data-food-id="${foodItemId}"]`);
+            if (row) {
+                // Determine new row class
+                var newRowClass = newQuantity <= 5 ? 'table-danger' : newQuantity <= 20 ? 'table-warning' : '';
+
+                // Add highlight effect first
+                row.classList.add('stock-updated');
+
+                // Update row class after brief delay
+                setTimeout(() => {
+                    row.className = newRowClass;
+                    row.setAttribute('data-food-id', foodItemId); // Preserve data attribute
+
+                    // Remove highlight after animation
+                    setTimeout(() => {
+                        row.classList.remove('stock-updated');
+                    }, 500);
+                }, 200);
+            }
+
+            // Update overview cards with slight delay to prevent flickering
+            setTimeout(() => {
+                updateOverviewCards();
+            }, 100);
+        }
+
+        function quickRestock(foodItemId, amount) {
+            var currentInput = document.getElementById('stock-' + foodItemId);
+            var currentValue = parseInt(currentInput.value) || 0;
+            currentInput.value = currentValue + amount;
+            updateStock(foodItemId);
+        }
+
+        function refreshStock() {
+            // Instead of reloading, just update all overview cards
+            updateOverviewCards();
+            toastr.info('Stock data refreshed');
+        }
+        
+        function bulkRestock() {
+            // Show modal for bulk restock
+            var restockAmount = prompt("Enter the amount to add to all low stock items (≤20 units):", "50");
+
+            if (restockAmount && !isNaN(restockAmount) && parseInt(restockAmount) > 0) {
+                $.ajax({
+                    url: '@Url.Action("BulkRestock", "Admin")',
+                    type: 'POST',
+                    data: {
+                        restockAmount: parseInt(restockAmount),
+                        __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+                    },
+                    success: function(response) {
+                        if (response.success) {
+                            toastr.success(response.message);
+                            // Refresh the page to show updated stock levels
+                            setTimeout(() => {
+                                location.reload();
+                            }, 2000);
+                        } else {
+                            toastr.error(response.message || 'Failed to perform bulk restock');
+                        }
+                    },
+                    error: function() {
+                        toastr.error('An error occurred during bulk restock');
+                    }
+                });
+            } else if (restockAmount !== null) {
+                toastr.warning('Please enter a valid positive number');
+            }
+        }
+
+        function generateStockReport() {
+            toastr.info('Generating stock report...');
+            // Open the report in a new window/tab
+            window.open('@Url.Action("GenerateStockReport", "Admin")', '_blank');
+        }
+
+        function exportStockData() {
+            toastr.info('Preparing stock data export...');
+            // Trigger download
+            window.location.href = '@Url.Action("ExportStockData", "Admin")';
+        }
+
+        function updateOverviewCards() {
+            // Count items in each category
+            var wellStocked = 0, mediumStock = 0, lowStock = 0, outOfStock = 0;
+
+            $('input[id^="stock-"]').each(function() {
+                var quantity = parseInt($(this).val()) || 0;
+                if (quantity == 0) outOfStock++;
+                else if (quantity <= 5) lowStock++;
+                else if (quantity <= 20) mediumStock++;
+                else wellStocked++;
+            });
+
+            // Update the cards
+            $('.card.bg-success h4').text(wellStocked);
+            $('.card.bg-warning h4').text(mediumStock);
+            $('.card.bg-danger h4').text(lowStock);
+            $('.card.bg-secondary h4').text(outOfStock);
+        }
+
+        // Initialize page to prevent flickering and double layers
+        $(document).ready(function() {
+            // Fix double layer issue
+            fixDoubleLayerIssue();
+
+            // Ensure all images are loaded properly
+            $('.stock-image').each(function() {
+                if (this.complete) {
+                    this.style.opacity = '1';
+                }
+            });
+
+            // Prevent form submission on Enter key in stock inputs
+            $('input[id^="stock-"]').on('keypress', function(e) {
+                if (e.which === 13) { // Enter key
+                    e.preventDefault();
+                    var foodItemId = this.id.replace('stock-', '');
+                    updateStock(foodItemId);
+                }
+            });
+
+            // Add input validation to prevent negative values
+            $('input[id^="stock-"]').on('input', function() {
+                if (this.value < 0) {
+                    this.value = 0;
+                }
+            });
+        });
+
+        function fixDoubleLayerIssue() {
+            // Force single layer rendering
+            $('.stock-management-table').each(function() {
+                $(this).css({
+                    'position': 'relative',
+                    'z-index': '1',
+                    'background-color': '#fff',
+                    'border-collapse': 'separate',
+                    'border-spacing': '0'
+                });
+            });
+
+            // Fix table rows
+            $('.stock-management-table tbody tr').each(function() {
+                $(this).css({
+                    'position': 'relative',
+                    'background-clip': 'padding-box'
+                });
+            });
+
+            // Fix table cells
+            $('.stock-management-table td').each(function() {
+                $(this).css({
+                    'position': 'relative',
+                    'background-clip': 'padding-box'
+                });
+            });
+        }
+    </script>
+}

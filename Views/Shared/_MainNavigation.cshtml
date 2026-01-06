@@ -1,0 +1,142 @@
+@{
+    bool isLoggedIn = ViewBag.IsUserLoggedIn == true;
+    bool isCustomer = ViewBag.IsCustomer == true;
+    bool isAdmin = ViewBag.IsAdmin == true;
+}
+
+<!-- Main Navigation -->
+<nav class="navbar navbar-expand-lg main-navbar">
+    <div class="container">
+        <!-- Brand Logo -->
+        @Html.ActionLink("🍽️ Namma Veedu RGCET", "Index", "Home", new { area = "" }, new { @class = "navbar-brand" })
+
+        <!-- Mobile Toggle Button -->
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" aria-controls="mainNavbar" aria-expanded="false">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <!-- Navigation Menu -->
+        <div class="collapse navbar-collapse" id="mainNavbar">
+            <!-- Left Navigation -->
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item">
+                    @Html.ActionLink("🏠 Home", "Index", "Home", null, new { @class = "nav-link" })
+                </li>
+                <li class="nav-item">
+                    @Html.ActionLink("🍽️ Menu", "Menu", "Home", null, new { @class = "nav-link" })
+                </li>
+                <li class="nav-item">
+                    @Html.ActionLink("ℹ️ About", "About", "Home", null, new { @class = "nav-link" })
+                </li>
+                <li class="nav-item">
+                    @Html.ActionLink("📞 Contact", "Contact", "Home", null, new { @class = "nav-link" })
+                </li>
+
+                @if (isLoggedIn && isCustomer)
+                {
+                    <!-- Core Customer Modules Only -->
+                    <li class="nav-item">
+                        @Html.ActionLink("📦 My Orders", "MyOrders", "Customer", null, new { @class = "nav-link" })
+                    </li>
+                    <li class="nav-item">
+                        @Html.ActionLink("💰 Wallet", "Index", "Wallet", null, new { @class = "nav-link" })
+                    </li>
+                    <li class="nav-item position-relative">
+                        @Html.ActionLink("🛒 Cart", "ViewCart", "Customer", null, new { @class = "nav-link" })
+                        @if (ViewBag.CartCount > 0)
+                        {
+                            <span class="cart-badge">@ViewBag.CartCount</span>
+                        }
+                    </li>
+
+                    <!-- More Modules Dropdown -->
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="moreModulesDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            ⚡ More
+                        </a>
+                        <ul class="dropdown-menu" aria-labelledby="moreModulesDropdown">
+                            <li>@Html.ActionLink("🚚 Track Order", "TrackOrder", "OrderTracking", null, new { @class = "dropdown-item" })</li>
+                            <li>@Html.ActionLink("🎁 Refer & Earn", "Index", "Referral", null, new { @class = "dropdown-item" })</li>
+                            <li>@Html.ActionLink("🎟️ Coupons", "Index", "Coupon", null, new { @class = "dropdown-item" })</li>
+                            <li>@Html.ActionLink("❤️ Favorites", "Index", "Favorites", null, new { @class = "dropdown-item" })</li>
+                        </ul>
+                    </li>
+                }
+            </ul>
+
+            <!-- Search Form -->
+            <div class="search-container me-3">
+                <form method="get" action="@Url.Action("Search", "Home")" class="d-flex">
+                    <div class="position-relative">
+                        <input class="form-control search-input" type="search" name="q" placeholder="Search delicious food..." value="@ViewBag.SearchTerm" />
+                        <button class="search-btn" type="submit">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Right Navigation -->
+            <ul class="navbar-nav">
+                @if (isLoggedIn)
+                {
+                    if (isCustomer)
+                    {
+                        <li class="nav-item position-relative me-2">
+                            <a href="@Url.Action("Index", "Notification")" class="nav-link" title="Notifications">
+                                <i class="fas fa-bell"></i>
+                            </a>
+                            @if (ViewBag.UnreadNotifications > 0)
+                            {
+                                <span class="cart-badge">@ViewBag.UnreadNotifications</span>
+                            }
+                        </li>
+                    }
+
+                    <li class="nav-item dropdown user-dropdown">
+                        <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <div class="user-avatar me-2">
+                                @(ViewBag.UserName?.ToString().Substring(0, 1).ToUpper() ?? "U")
+                            </div>
+                            <span>@ViewBag.UserName</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                            @if (isAdmin)
+                            {
+                                <li>@Html.ActionLink("🏢 Admin Dashboard", "Dashboard", "Admin", null, new { @class = "dropdown-item" })</li>
+                                <li class="dropdown-submenu">
+                                    <a class="dropdown-item dropdown-toggle" href="#">⚙️ Admin Tools</a>
+                                    <ul class="dropdown-menu">
+                                        <li>@Html.ActionLink("📊 Activity Logs", "Index", "AdminActivityLog", null, new { @class = "dropdown-item" })</li>
+                                        <li>@Html.ActionLink("🎨 Theme Settings", "Index", "ThemeCustomizer", null, new { @class = "dropdown-item" })</li>
+                                        <li>@Html.ActionLink("🎟️ Manage Coupons", "ManageCoupons", "Admin", null, new { @class = "dropdown-item" })</li>
+                                    </ul>
+                                </li>
+                                <li><hr class="dropdown-divider" /></li>
+                            }
+                            else
+                            {
+                                <li>@Html.ActionLink("📊 Dashboard", "Dashboard", "Customer", null, new { @class = "dropdown-item" })</li>
+                                <li>@Html.ActionLink("📦 My Orders", "MyOrders", "Customer", null, new { @class = "dropdown-item" })</li>
+                                <li><hr class="dropdown-divider" /></li>
+                            }
+                            <li>@Html.ActionLink("👤 Profile", "Profile", "Account", null, new { @class = "dropdown-item" })</li>
+                            <li>@Html.ActionLink("🔒 Change Password", "ChangePassword", "Account", null, new { @class = "dropdown-item" })</li>
+                            <li><hr class="dropdown-divider" /></li>
+                            <li>@Html.ActionLink("🚪 Logout", "Logout", "Account", null, new { @class = "dropdown-item text-danger" })</li>
+                        </ul>
+                    </li>
+                }
+                else
+                {
+                    <li class="nav-item me-2">
+                        @Html.ActionLink("🔑 Login", "Login", "Account", null, new { @class = "nav-link" })
+                    </li>
+                    <li class="nav-item">
+                        @Html.ActionLink("📝 Sign Up", "Register", "Account", null, new { @class = "nav-link btn btn-primary text-white px-3" })
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+</nav>

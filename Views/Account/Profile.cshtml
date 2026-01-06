@@ -1,0 +1,255 @@
+@model NammaVeeduRGCET.Models.User
+@{
+    ViewBag.Title = "My Profile";
+}
+
+<div class="container py-5">
+    <div class="row">
+        <!-- Profile Sidebar -->
+        <div class="col-lg-3 mb-4">
+            <div class="card">
+                <div class="card-body text-center">
+                    <img src="~/Images/Users/@(Model.ProfileImage ?? "default-avatar.png")" 
+                         alt="Profile Picture" 
+                         class="rounded-circle mb-3" 
+                         style="width: 120px; height: 120px; object-fit: cover;">
+                    <h5 class="card-title">@Model.FullName</h5>
+                    <p class="text-muted">@Model.DisplayRole</p>
+                    <span class="badge bg-@(Model.IsActive ? "success" : "danger")">
+                        @(Model.IsActive ? "Active" : "Inactive")
+                    </span>
+                </div>
+            </div>
+
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="fas fa-user-cog me-2"></i>Account Actions</h6>
+                </div>
+                <div class="list-group list-group-flush">
+                    <a href="#profile-tab" class="list-group-item list-group-item-action active" data-bs-toggle="tab">
+                        <i class="fas fa-user me-2"></i>Edit Profile
+                    </a>
+                    @Html.ActionLink("Change Password", "ChangePassword", "Account", null, new { @class = "list-group-item list-group-item-action" })
+                    @if (ViewBag.IsCustomer == true)
+                    {
+                        @Html.ActionLink("My Orders", "MyOrders", "Customer", null, new { @class = "list-group-item list-group-item-action" })
+                        @Html.ActionLink("My Cart", "ViewCart", "Customer", null, new { @class = "list-group-item list-group-item-action" })
+                    }
+                    else if (ViewBag.IsAdmin == true)
+                    {
+                        @Html.ActionLink("Admin Dashboard", "Dashboard", "Admin", null, new { @class = "list-group-item list-group-item-action" })
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Profile Content -->
+        <div class="col-lg-9">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0"><i class="fas fa-user-edit me-2"></i>Profile Information</h4>
+                </div>
+                <div class="card-body">
+                    <div class="tab-content">
+                        <div class="tab-pane fade show active" id="profile-tab">
+                            @using (Html.BeginForm("Profile", "Account", FormMethod.Post, new { @class = "needs-validation", novalidate = "novalidate" }))
+                            {
+                                @Html.AntiForgeryToken()
+                                @Html.HiddenFor(m => m.UserId)
+                                @Html.HiddenFor(m => m.Email)
+                                @Html.HiddenFor(m => m.Role)
+                                @Html.HiddenFor(m => m.CreatedDate)
+
+                                if (!ViewData.ModelState.IsValid)
+                                {
+                                    <div class="alert alert-danger">
+                                        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+                                    </div>
+                                }
+
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        @Html.LabelFor(m => m.FirstName, new { @class = "form-label" })
+                                        @Html.TextBoxFor(m => m.FirstName, new { @class = "form-control", required = "required" })
+                                        @Html.ValidationMessageFor(m => m.FirstName, "", new { @class = "text-danger" })
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        @Html.LabelFor(m => m.LastName, new { @class = "form-label" })
+                                        @Html.TextBoxFor(m => m.LastName, new { @class = "form-control", required = "required" })
+                                        @Html.ValidationMessageFor(m => m.LastName, "", new { @class = "text-danger" })
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        @Html.LabelFor(m => m.Email, new { @class = "form-label" })
+                                        @Html.TextBoxFor(m => m.Email, new { @class = "form-control", @readonly = "readonly" })
+                                        <div class="form-text">Email cannot be changed</div>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        @Html.LabelFor(m => m.PhoneNumber, new { @class = "form-label" })
+                                        @Html.TextBoxFor(m => m.PhoneNumber, new { @class = "form-control", type = "tel" })
+                                        @Html.ValidationMessageFor(m => m.PhoneNumber, "", new { @class = "text-danger" })
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    @Html.LabelFor(m => m.Address, new { @class = "form-label" })
+                                    @Html.TextAreaFor(m => m.Address, new { @class = "form-control", rows = "3" })
+                                    @Html.ValidationMessageFor(m => m.Address, "", new { @class = "text-danger" })
+                                </div>
+
+                                <div class="d-flex justify-content-between">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-save me-2"></i>Update Profile
+                                    </button>
+                                    <button type="reset" class="btn btn-outline-secondary">
+                                        <i class="fas fa-undo me-2"></i>Reset
+                                    </button>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Account Information -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Account Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <table class="table table-borderless">
+                                <tr>
+                                    <td><strong>User ID:</strong></td>
+                                    <td>@Model.UserId</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Role:</strong></td>
+                                    <td>
+                                        <span class="badge bg-@(Model.Role == "Admin" ? "danger" : "primary")">
+                                            @Model.DisplayRole
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Account Status:</strong></td>
+                                    <td>
+                                        <span class="badge bg-@(Model.IsActive ? "success" : "danger")">
+                                            @(Model.IsActive ? "Active" : "Inactive")
+                                        </span>
+                                        @if (Model.IsBlocked)
+                                        {
+                                            <span class="badge bg-warning ms-1">Blocked</span>
+                                        }
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <table class="table table-borderless">
+                                <tr>
+                                    <td><strong>Member Since:</strong></td>
+                                    <td>@Model.CreatedDate.ToString("MMMM dd, yyyy")</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Last Login:</strong></td>
+                                    <td>
+                                        @if (Model.LastLogin.HasValue)
+                                        {
+                                            @Model.LastLogin.Value.ToString("MMMM dd, yyyy hh:mm tt")
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">Never</span>
+                                        }
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Profile Completion:</strong></td>
+                                    <td>
+                                        @{
+                                            var completion = 60 + (!string.IsNullOrEmpty(Model.PhoneNumber) ? 20 : 0) + (!string.IsNullOrEmpty(Model.Address) ? 20 : 0);
+                                        }
+                                        <div class="progress" style="height: 20px;">
+                                            <div class="progress-bar" role="progressbar" style="width: @completion%" aria-valuenow="@completion" aria-valuemin="0" aria-valuemax="100">
+                                                @completion%
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            @if (ViewBag.IsCustomer == true)
+            {
+                <!-- Quick Stats for Customers -->
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-chart-bar me-2"></i>Quick Stats</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row text-center">
+                            <div class="col-md-3">
+                                <div class="stats-card">
+                                    <div class="stats-number">0</div>
+                                    <p class="text-muted">Total Orders</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="stats-card">
+                                    <div class="stats-number">$0.00</div>
+                                    <p class="text-muted">Total Spent</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="stats-card">
+                                    <div class="stats-number">0</div>
+                                    <p class="text-muted">Favorite Items</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="stats-card">
+                                    <div class="stats-number">0</div>
+                                    <p class="text-muted">Reviews Given</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        // Form validation
+        (function() {
+            'use strict';
+            window.addEventListener('load', function() {
+                var forms = document.getElementsByClassName('needs-validation');
+                var validation = Array.prototype.filter.call(forms, function(form) {
+                    form.addEventListener('submit', function(event) {
+                        if (form.checkValidity() === false) {
+                            event.preventDefault();
+                            event.stopPropagation();
+                        }
+                        form.classList.add('was-validated');
+                    }, false);
+                });
+            }, false);
+        })();
+
+        // Profile picture upload (placeholder for future implementation)
+        function changeProfilePicture() {
+            // This would open a file dialog and handle image upload
+            alert('Profile picture upload feature will be implemented in the next version.');
+        }
+    </script>
+}

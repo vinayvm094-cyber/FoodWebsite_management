@@ -1,0 +1,115 @@
+@{
+    ViewBag.Title = "Cart Test";
+}
+
+<div class="container py-5">
+    <h1>Cart Functionality Test</h1>
+    
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Session Information</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>User ID:</strong> @ViewBag.UserId</p>
+                    <p><strong>Is Logged In:</strong> @ViewBag.IsLoggedIn</p>
+                    <p><strong>Is Customer:</strong> @ViewBag.IsCustomer</p>
+                    <p><strong>User Role:</strong> @ViewBag.UserRole</p>
+                    <p><strong>Session Cart Count:</strong> @(NammaVeeduRGCET.Helpers.SessionHelper.GetCartCount())</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Cart Information</h5>
+                </div>
+                <div class="card-body">
+                    @if (ViewBag.Error != null)
+                    {
+                        <div class="alert alert-danger">
+                            <strong>Error:</strong> @ViewBag.Error
+                        </div>
+                    }
+                    else if (ViewBag.UserId != null)
+                    {
+                        <p><strong>Cart Items Count:</strong> @ViewBag.CartCount</p>
+                        <p><strong>Cart Summary Items:</strong> @(ViewBag.CartSummary?.ItemsCount ?? 0)</p>
+                        <p><strong>Cart Summary Subtotal:</strong> ₹@(ViewBag.CartSummary?.Subtotal.ToString("F2") ?? "0.00")</p>
+                        <p><strong>Cart Summary Total:</strong> ₹@(ViewBag.CartSummary?.Total.ToString("F2") ?? "0.00")</p>
+                        
+                        @if (ViewBag.CartItems != null)
+                        {
+                            <h6>Cart Items:</h6>
+                            <ul>
+                                @foreach (var item in (IEnumerable<NammaVeeduRGCET.Models.CartItem>)ViewBag.CartItems)
+                                {
+                                    <li>@item.FoodName - Qty: @item.Quantity - Price: ₹@item.TotalPrice.ToString("F2")</li>
+                                }
+                            </ul>
+                        }
+                    }
+                    else
+                    {
+                        <p class="text-warning">User not logged in</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <a href="@Url.Action("ViewCart", "Customer")" class="btn btn-primary">Go to Cart</a>
+                    <a href="@Url.Action("BrowseMenu", "Customer")" class="btn btn-secondary">Browse Menu</a>
+                    <a href="@Url.Action("Dashboard", "Customer")" class="btn btn-info">Dashboard</a>
+                    
+                    @if (ViewBag.UserId != null)
+                    {
+                        <button class="btn btn-success" onclick="testAddToCart()">Test Add to Cart</button>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@Html.AntiForgeryToken()
+
+<script>
+function testAddToCart() {
+    // Get first available food item ID (you might need to adjust this)
+    var foodItemId = 1; // Assuming food item with ID 1 exists
+    
+    $.ajax({
+        url: '@Url.Action("AddToCart", "Customer")',
+        type: 'POST',
+        data: {
+            foodItemId: foodItemId,
+            quantity: 1,
+            __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+        },
+        success: function(response) {
+            if (response.success) {
+                alert('Item added to cart successfully! Cart count: ' + response.cartCount);
+                location.reload();
+            } else {
+                alert('Failed to add item: ' + response.message);
+            }
+        },
+        error: function(xhr, status, error) {
+            alert('Error: ' + error);
+            console.log('XHR:', xhr);
+            console.log('Status:', status);
+            console.log('Error:', error);
+        }
+    });
+}
+</script>

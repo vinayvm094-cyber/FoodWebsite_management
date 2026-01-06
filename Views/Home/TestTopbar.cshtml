@@ -1,0 +1,37 @@
+@{
+    ViewBag.Title = "Test Enhanced Topbar";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h3>Enhanced Topbar Test Page</h3>
+                </div>
+                <div class="card-body">
+                    <p>This page tests the enhanced topbar functionality.</p>
+                    
+                    <h5>Current User Status:</h5>
+                    <ul>
+                        <li><strong>Logged In:</strong> @(ViewBag.IsUserLoggedIn == true ? "Yes" : "No")</li>
+                        <li><strong>User Name:</strong> @(ViewBag.UserName ?? "Not logged in")</li>
+                        <li><strong>User Role:</strong> @(ViewBag.UserRole ?? "Guest")</li>
+                        <li><strong>Is Customer:</strong> @(ViewBag.IsCustomer == true ? "Yes" : "No")</li>
+                        <li><strong>Is Admin:</strong> @(ViewBag.IsAdmin == true ? "Yes" : "No")</li>
+                        <li><strong>Cart Count:</strong> @(ViewBag.CartCount ?? 0)</li>
+                        <li><strong>Wallet Balance:</strong> ₹@(ViewBag.WalletBalance != null ? ((decimal)ViewBag.WalletBalance).ToString("F2") : "0.00")</li>
+                    </ul>
+                    
+                    <div class="mt-4">
+                        <a href="@Url.Action("Index", "Home")" class="btn btn-primary">Back to Home</a>
+                        @if (ViewBag.IsUserLoggedIn != true)
+                        {
+                            <a href="@Url.Action("Login", "Account")" class="btn btn-success">Login to Test Features</a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

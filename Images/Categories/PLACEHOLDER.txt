@@ -1,0 +1,23 @@
+CATEGORIES IMAGES FOLDER
+
+Place your food category images here.
+
+Recommended Images:
+- appetizers.jpg
+- main-course.jpg
+- desserts.jpg
+- beverages.jpg
+- salads.jpg
+- soups.jpg
+- seafood.jpg
+- vegetarian.jpg
+
+Image Guidelines:
+- Size: 200x200px (square)
+- Format: JPG, PNG, WebP
+- Max file size: 200KB
+- Use descriptive filenames
+- Optimize for web use
+
+Example Usage:
+~/Images/Categories/appetizers.jpg

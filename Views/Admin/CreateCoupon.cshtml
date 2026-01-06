@@ -1,0 +1,399 @@
+@{
+    ViewBag.Title = "Create Coupon - Admin Panel";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="page-header mb-4">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <nav aria-label="breadcrumb">
+                            <ol class="breadcrumb">
+                                <li class="breadcrumb-item">
+                                    <a href="@Url.Action("Dashboard", "Admin")">Dashboard</a>
+                                </li>
+                                <li class="breadcrumb-item">
+                                    <a href="@Url.Action("ManageCoupons", "Admin")">Manage Coupons</a>
+                                </li>
+                                <li class="breadcrumb-item active">Create Coupon</li>
+                            </ol>
+                        </nav>
+                        <h2><i class="fas fa-plus-circle me-2"></i>Create New Coupon</h2>
+                        <p class="text-muted">Create a new discount coupon for customers</p>
+                    </div>
+                    <div>
+                        <a href="@Url.Action("ManageCoupons", "Admin")" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left me-1"></i>Back to Coupons
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrEmpty(ViewBag.ErrorMessage))
+    {
+        <div class="alert alert-danger">
+            <i class="fas fa-exclamation-triangle me-2"></i>@ViewBag.ErrorMessage
+        </div>
+    }
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Coupon Details</h5>
+                </div>
+                <div class="card-body">
+                    @using (Html.BeginForm("CreateCoupon", "Admin", FormMethod.Post, new { @class = "needs-validation", novalidate = "novalidate" }))
+                    {
+                        @Html.AntiForgeryToken()
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="couponCode" class="form-label">Coupon Code <span class="text-danger">*</span></label>
+                                    <div class="input-group">
+                                        <input type="text" class="form-control" id="couponCode" name="couponCode" 
+                                               placeholder="Enter coupon code" required maxlength="20" style="text-transform: uppercase;">
+                                        <button type="button" class="btn btn-outline-secondary" onclick="generateCouponCode()">
+                                            <i class="fas fa-magic"></i> Generate
+                                        </button>
+                                    </div>
+                                    <div class="form-text">Unique code customers will use (e.g., SAVE20, WELCOME10)</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="couponName" class="form-label">Coupon Name <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" id="couponName" name="couponName" 
+                                           placeholder="Enter coupon name" required maxlength="100">
+                                    <div class="form-text">Display name for the coupon (e.g., "Welcome Discount")</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="description" class="form-label">Description</label>
+                            <textarea class="form-control" id="description" name="description" rows="3" 
+                                      placeholder="Enter coupon description" maxlength="500"></textarea>
+                            <div class="form-text">Optional description for internal reference</div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label for="discountType" class="form-label">Discount Type <span class="text-danger">*</span></label>
+                                    <select class="form-select" id="discountType" name="discountType" required onchange="toggleMaxDiscount()">
+                                        <option value="">Select discount type</option>
+                                        <option value="Percentage">Percentage (%)</option>
+                                        <option value="FixedAmount">Fixed Amount (₹)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label for="discountValue" class="form-label">Discount Value <span class="text-danger">*</span></label>
+                                    <div class="input-group">
+                                        <span class="input-group-text" id="discountSymbol">₹</span>
+                                        <input type="number" class="form-control" id="discountValue" name="discountValue" 
+                                               placeholder="0" required min="0" step="0.01">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-3" id="maxDiscountGroup" style="display: none;">
+                                    <label for="maximumDiscount" class="form-label">Maximum Discount (₹)</label>
+                                    <input type="number" class="form-control" id="maximumDiscount" name="maximumDiscount" 
+                                           placeholder="0" min="0" step="0.01">
+                                    <div class="form-text">Max discount for percentage coupons</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label for="minimumOrderAmount" class="form-label">Minimum Order Amount (₹) <span class="text-danger">*</span></label>
+                                    <input type="number" class="form-control" id="minimumOrderAmount" name="minimumOrderAmount" 
+                                           placeholder="0" required min="0" step="0.01">
+                                    <div class="form-text">Minimum order value to use coupon</div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label for="usageLimit" class="form-label">Total Usage Limit</label>
+                                    <input type="number" class="form-control" id="usageLimit" name="usageLimit" 
+                                           placeholder="Unlimited" min="1">
+                                    <div class="form-text">Total times coupon can be used</div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label for="userLimit" class="form-label">Per User Limit</label>
+                                    <input type="number" class="form-control" id="userLimit" name="userLimit" 
+                                           placeholder="Unlimited" min="1">
+                                    <div class="form-text">Times each user can use coupon</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="validFrom" class="form-label">Valid From <span class="text-danger">*</span></label>
+                                    <input type="datetime-local" class="form-control" id="validFrom" name="validFrom" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="validUntil" class="form-label">Valid Until <span class="text-danger">*</span></label>
+                                    <input type="datetime-local" class="form-control" id="validUntil" name="validUntil" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a href="@Url.Action("ManageCoupons", "Admin")" class="btn btn-secondary">
+                                <i class="fas fa-times me-1"></i>Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-1"></i>Create Coupon
+                            </button>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Coupon Preview -->
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Coupon Preview</h5>
+                </div>
+                <div class="card-body">
+                    <div class="coupon-preview p-3 border rounded" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h6 class="mb-0" id="previewName">Coupon Name</h6>
+                            <span class="badge bg-light text-dark" id="previewCode">CODE</span>
+                        </div>
+                        <div class="coupon-discount mb-2">
+                            <h4 class="mb-0" id="previewDiscount">0% OFF</h4>
+                        </div>
+                        <div class="coupon-details">
+                            <small id="previewMinOrder">Min order: ₹0</small><br>
+                            <small id="previewValidity">Valid until: Not set</small>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-3">
+                        <h6>Coupon Guidelines:</h6>
+                        <ul class="small text-muted">
+                            <li>Coupon codes should be unique and memorable</li>
+                            <li>Set appropriate minimum order amounts</li>
+                            <li>Consider usage limits to control costs</li>
+                            <li>Test coupons before making them public</li>
+                        </ul>
+                    </div>
+
+                    <div class="mt-3">
+                        <button type="button" class="btn btn-sm btn-outline-info" onclick="testDatabase()">
+                            <i class="fas fa-database me-1"></i>Test Database
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-warning ms-2" onclick="recreateDatabase()">
+                            <i class="fas fa-sync-alt me-1"></i>Fix Database
+                        </button>
+                        <div id="dbTestResult" class="mt-2"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Generate random coupon code
+function generateCouponCode() {
+    $.ajax({
+        url: '@Url.Action("GenerateCouponCode", "Admin")',
+        type: 'GET',
+        success: function(response) {
+            if (response.success) {
+                $('#couponCode').val(response.couponCode);
+                updatePreview();
+            } else {
+                alert('Error generating coupon code: ' + response.message);
+            }
+        },
+        error: function() {
+            alert('An error occurred while generating coupon code.');
+        }
+    });
+}
+
+// Test database connection
+function testDatabase() {
+    $('#dbTestResult').html('<small class="text-info"><i class="fas fa-spinner fa-spin me-1"></i>Testing database...</small>');
+
+    $.ajax({
+        url: '@Url.Action("TestCouponDatabase", "Admin")',
+        type: 'GET',
+        success: function(response) {
+            if (response.success) {
+                $('#dbTestResult').html('<small class="text-success"><i class="fas fa-check me-1"></i>' + response.message + '</small>');
+            } else {
+                $('#dbTestResult').html('<small class="text-danger"><i class="fas fa-times me-1"></i>' + response.message + '</small>');
+            }
+        },
+        error: function() {
+            $('#dbTestResult').html('<small class="text-danger"><i class="fas fa-times me-1"></i>Database test failed - connection error</small>');
+        }
+    });
+}
+
+// Recreate database with correct schema
+function recreateDatabase() {
+    if (confirm('This will recreate the database and may delete existing data. Are you sure?')) {
+        $('#dbTestResult').html('<small class="text-warning"><i class="fas fa-spinner fa-spin me-1"></i>Recreating database...</small>');
+
+        $.ajax({
+            url: '@Url.Action("RecreateDatabase", "Admin")',
+            type: 'POST',
+            data: {
+                __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+            },
+            success: function(response) {
+                if (response.success) {
+                    $('#dbTestResult').html('<small class="text-success"><i class="fas fa-check me-1"></i>' + response.message + '</small>');
+                } else {
+                    $('#dbTestResult').html('<small class="text-danger"><i class="fas fa-times me-1"></i>' + response.message + '</small>');
+                }
+            },
+            error: function() {
+                $('#dbTestResult').html('<small class="text-danger"><i class="fas fa-times me-1"></i>Database recreation failed - connection error</small>');
+            }
+        });
+    }
+}
+
+// Toggle maximum discount field based on discount type
+function toggleMaxDiscount() {
+    const discountType = $('#discountType').val();
+    const maxDiscountGroup = $('#maxDiscountGroup');
+    const discountSymbol = $('#discountSymbol');
+    
+    if (discountType === 'Percentage') {
+        maxDiscountGroup.show();
+        discountSymbol.text('%');
+        $('#discountValue').attr('max', '100');
+    } else if (discountType === 'FixedAmount') {
+        maxDiscountGroup.hide();
+        discountSymbol.text('₹');
+        $('#discountValue').removeAttr('max');
+    } else {
+        maxDiscountGroup.hide();
+        discountSymbol.text('₹');
+    }
+    updatePreview();
+}
+
+// Update coupon preview
+function updatePreview() {
+    const code = $('#couponCode').val() || 'CODE';
+    const name = $('#couponName').val() || 'Coupon Name';
+    const discountType = $('#discountType').val();
+    const discountValue = $('#discountValue').val() || '0';
+    const minOrder = $('#minimumOrderAmount').val() || '0';
+    const validUntil = $('#validUntil').val();
+    
+    $('#previewCode').text(code);
+    $('#previewName').text(name);
+    $('#previewMinOrder').text('Min order: ₹' + minOrder);
+    
+    if (discountType === 'Percentage') {
+        $('#previewDiscount').text(discountValue + '% OFF');
+    } else if (discountType === 'FixedAmount') {
+        $('#previewDiscount').text('₹' + discountValue + ' OFF');
+    } else {
+        $('#previewDiscount').text('0% OFF');
+    }
+    
+    if (validUntil) {
+        const date = new Date(validUntil);
+        $('#previewValidity').text('Valid until: ' + date.toLocaleDateString());
+    } else {
+        $('#previewValidity').text('Valid until: Not set');
+    }
+}
+
+// Initialize page
+$(document).ready(function() {
+    // Set default dates
+    const now = new Date();
+    const tomorrow = new Date(now.getTime() + 24 * 60 * 60 * 1000);
+    const nextWeek = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+    
+    $('#validFrom').val(tomorrow.toISOString().slice(0, 16));
+    $('#validUntil').val(nextWeek.toISOString().slice(0, 16));
+    
+    // Update preview on input changes
+    $('input, select, textarea').on('input change', updatePreview);
+    
+    // Convert coupon code to uppercase
+    $('#couponCode').on('input', function() {
+        this.value = this.value.toUpperCase();
+    });
+    
+    // Initial preview update
+    updatePreview();
+    
+    // Form validation
+    $('form').on('submit', function(e) {
+        const validFrom = new Date($('#validFrom').val());
+        const validUntil = new Date($('#validUntil').val());
+        
+        if (validFrom >= validUntil) {
+            e.preventDefault();
+            alert('Valid Until date must be after Valid From date.');
+            return false;
+        }
+        
+        const discountType = $('#discountType').val();
+        const discountValue = parseFloat($('#discountValue').val());
+        
+        if (discountType === 'Percentage' && discountValue > 100) {
+            e.preventDefault();
+            alert('Percentage discount cannot be more than 100%.');
+            return false;
+        }
+        
+        return true;
+    });
+});
+</script>
+
+<style>
+.coupon-preview {
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    border-radius: 8px !important;
+}
+
+.form-control:focus {
+    border-color: #80bdff;
+    box-shadow: 0 0 0 0.2rem rgba(0,123,255,.25);
+}
+
+.btn-outline-secondary:hover {
+    color: #fff;
+    background-color: #6c757d;
+    border-color: #6c757d;
+}
+
+#discountSymbol {
+    min-width: 45px;
+    justify-content: center;
+}
+</style>

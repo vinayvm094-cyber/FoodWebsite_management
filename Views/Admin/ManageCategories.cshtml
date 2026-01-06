@@ -1,0 +1,187 @@
+@model IEnumerable<NammaVeeduRGCET.Models.Category>
+@{
+    ViewBag.Title = "Manage Categories";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+@Html.AntiForgeryToken()
+
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="text-primary mb-1">
+                <i class="fas fa-tags me-2"></i>Manage Categories
+            </h2>
+            <p class="text-muted mb-0">Add, edit, and manage food categories</p>
+        </div>
+        <div>
+            @Html.ActionLink("Add New Category", "CreateCategory", "Admin", null, new { @class = "btn btn-primary" })
+        </div>
+    </div>
+
+    <!-- Categories List -->
+    <div class="card">
+        <div class="card-header bg-light">
+            <h5 class="mb-0">Categories (@(Model?.Count() ?? 0) total)</h5>
+        </div>
+        <div class="card-body p-0">
+            @if (Model != null && Model.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Image</th>
+                                <th>Category Name</th>
+                                <th>Description</th>
+                                <th>Items Count</th>
+                                <th>Status</th>
+                                <th>Created Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var category in Model)
+                            {
+                                <tr>
+                                    <td>
+                                        <img src="@(category.CategoryImage != null && category.CategoryImage.StartsWith("http") ? category.CategoryImage : Url.Content("~/Images/Categories/" + (category.CategoryImage ?? "default.jpg")))"
+                                             alt="@category.CategoryName"
+                                             class="rounded"
+                                             style="width: 50px; height: 50px; object-fit: cover;"
+                                             loading="lazy"
+                                             onerror="handleImageError(this, 'small')">
+                                    </td>
+                                    <td>
+                                        <strong>@category.CategoryName</strong>
+                                    </td>
+                                    <td>
+                                        <span class="text-muted">@(category.Description ?? "No description")</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-info">@(category.FoodItems?.Count ?? 0) items</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-@(category.IsActive ? "success" : "danger")">
+                                            @(category.IsActive ? "Active" : "Inactive")
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <small class="text-muted">@category.CreatedDate.ToString("MMM dd, yyyy")</small>
+                                    </td>
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            @Html.ActionLink("Edit", "EditCategory", "Admin", new { id = category.CategoryId }, new { @class = "btn btn-sm btn-outline-primary" })
+                                            @if (category.FoodItems?.Count == 0)
+                                            {
+                                                <button class="btn btn-sm btn-outline-danger" onclick="deleteCategoryAjax(@category.CategoryId, '@category.CategoryName')">
+                                                    Delete
+                                                </button>
+                                            }
+                                            else
+                                            {
+                                                <button class="btn btn-sm btn-outline-secondary" disabled title="Cannot delete category with items">
+                                                    Delete
+                                                </button>
+                                            }
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5">
+                    <i class="fas fa-tags fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">No Categories Found</h5>
+                    <p class="text-muted">Start by adding your first food category.</p>
+                    @Html.ActionLink("Add First Category", "CreateCategory", "Admin", null, new { @class = "btn btn-primary" })
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        function deleteCategory(categoryId, categoryName) {
+            if (confirm('Are you sure you want to delete the category "' + categoryName + '"?\n\nThis action cannot be undone.')) {
+                try {
+                    // Get the anti-forgery token
+                    var tokenValue = $('input[name="__RequestVerificationToken"]').val();
+
+                    if (!tokenValue) {
+                        alert('Security token not found. Please refresh the page and try again.');
+                        return;
+                    }
+
+                    // Create a form and submit it
+                    var form = document.createElement('form');
+                    form.method = 'POST';
+                    form.action = '@Url.Action("DeleteCategory", "Admin")';
+                    form.style.display = 'none';
+
+                    // Add category ID
+                    var input = document.createElement('input');
+                    input.type = 'hidden';
+                    input.name = 'id';
+                    input.value = categoryId;
+                    form.appendChild(input);
+
+                    // Add anti-forgery token
+                    var token = document.createElement('input');
+                    token.type = 'hidden';
+                    token.name = '__RequestVerificationToken';
+                    token.value = tokenValue;
+                    form.appendChild(token);
+
+                    // Submit form
+                    document.body.appendChild(form);
+                    form.submit();
+
+                } catch (error) {
+                    console.error('Error deleting category:', error);
+                    alert('An error occurred while deleting the category. Please try again.');
+                }
+            }
+        }
+
+        // Alternative AJAX delete function
+        function deleteCategoryAjax(categoryId, categoryName) {
+            if (confirm('Are you sure you want to delete the category "' + categoryName + '"?\n\nThis action cannot be undone.')) {
+                var tokenValue = $('input[name="__RequestVerificationToken"]').val();
+
+                if (!tokenValue) {
+                    alert('Security token not found. Please refresh the page and try again.');
+                    return;
+                }
+
+                $.ajax({
+                    url: '@Url.Action("DeleteCategory", "Admin")',
+                    type: 'POST',
+                    data: {
+                        id: categoryId,
+                        __RequestVerificationToken: tokenValue
+                    },
+                    success: function(response) {
+                        // Reload the page to show updated list
+                        location.reload();
+                    },
+                    error: function(xhr, status, error) {
+                        console.error('AJAX Error:', error);
+                        if (xhr.status === 403) {
+                            alert('Access denied. Please login again.');
+                            window.location.href = '@Url.Action("Login", "Account")';
+                        } else {
+                            alert('An error occurred while deleting the category. Please try again.');
+                        }
+                    }
+                });
+            }
+        }
+    </script>
+}

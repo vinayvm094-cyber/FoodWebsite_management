@@ -1,0 +1,130 @@
+@{
+    ViewBag.Title = "Database Test";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-database me-2"></i>Database Connection Test
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div id="testResults">
+                        <div class="alert alert-info">
+                            <strong>Database Status:</strong>
+                            <span class="badge bg-@(ViewBag.DatabaseStatus == "Connected" ? "success" : "danger")">
+                                @ViewBag.DatabaseStatus
+                            </span>
+                            <br>
+                            <strong>Total Users:</strong> @ViewBag.UserCount
+                            <br>
+                            <strong>Admin Users:</strong> @ViewBag.AdminCount
+                            @if (ViewBag.DatabaseError != null)
+                            {
+                                <br><strong>Error:</strong> <span class="text-danger">@ViewBag.DatabaseError</span>
+                            }
+                        </div>
+
+                        <p>Click the buttons below to test database connectivity and user creation:</p>
+                        
+                        <button id="testDbBtn" class="btn btn-primary me-2">
+                            <i class="fas fa-play me-2"></i>Test Database Connection
+                        </button>
+                        
+                        <button id="testUserBtn" class="btn btn-success me-2">
+                            <i class="fas fa-user-plus me-2"></i>Test User Creation
+                        </button>
+                        
+                        <button id="listUsersBtn" class="btn btn-info">
+                            <i class="fas fa-list me-2"></i>List All Users
+                        </button>
+                        
+                        <div id="results" class="mt-4"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        $(document).ready(function() {
+            $('#testDbBtn').click(function() {
+                $('#results').html('<div class="alert alert-info">Testing database connection...</div>');
+                
+                $.ajax({
+                    url: '@Url.Action("TestDatabaseConnection", "Account")',
+                    type: 'POST',
+                    success: function(response) {
+                        if (response.success) {
+                            $('#results').html('<div class="alert alert-success"><i class="fas fa-check me-2"></i>Database connection successful!</div>');
+                        } else {
+                            $('#results').html('<div class="alert alert-danger"><i class="fas fa-times me-2"></i>Database connection failed: ' + response.message + '</div>');
+                        }
+                    },
+                    error: function() {
+                        $('#results').html('<div class="alert alert-danger"><i class="fas fa-times me-2"></i>Error testing database connection</div>');
+                    }
+                });
+            });
+            
+            $('#testUserBtn').click(function() {
+                $('#results').html('<div class="alert alert-info">Creating test user...</div>');
+                
+                $.ajax({
+                    url: '@Url.Action("TestUserCreation", "Account")',
+                    type: 'POST',
+                    success: function(response) {
+                        if (response.success) {
+                            $('#results').html('<div class="alert alert-success"><i class="fas fa-check me-2"></i>Test user created successfully! User ID: ' + response.userId + '</div>');
+                        } else {
+                            $('#results').html('<div class="alert alert-danger"><i class="fas fa-times me-2"></i>User creation failed: ' + response.message + '</div>');
+                        }
+                    },
+                    error: function() {
+                        $('#results').html('<div class="alert alert-danger"><i class="fas fa-times me-2"></i>Error creating test user</div>');
+                    }
+                });
+            });
+            
+            $('#listUsersBtn').click(function() {
+                $('#results').html('<div class="alert alert-info">Loading users...</div>');
+                
+                $.ajax({
+                    url: '@Url.Action("ListUsers", "Account")',
+                    type: 'GET',
+                    success: function(response) {
+                        if (response.success) {
+                            var html = '<div class="alert alert-success"><i class="fas fa-check me-2"></i>Found ' + response.users.length + ' users:</div>';
+                            html += '<div class="table-responsive"><table class="table table-striped">';
+                            html += '<thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Role</th><th>Created</th></tr></thead><tbody>';
+                            
+                            response.users.forEach(function(user) {
+                                html += '<tr>';
+                                html += '<td>' + user.UserId + '</td>';
+                                html += '<td>' + user.FirstName + ' ' + user.LastName + '</td>';
+                                html += '<td>' + user.Email + '</td>';
+                                html += '<td><span class="badge bg-' + (user.Role === 'Admin' ? 'danger' : 'primary') + '">' + user.Role + '</span></td>';
+                                html += '<td>' + new Date(user.CreatedDate).toLocaleDateString() + '</td>';
+                                html += '</tr>';
+                            });
+                            
+                            html += '</tbody></table></div>';
+                            $('#results').html(html);
+                        } else {
+                            $('#results').html('<div class="alert alert-danger"><i class="fas fa-times me-2"></i>Failed to load users: ' + response.message + '</div>');
+                        }
+                    },
+                    error: function() {
+                        $('#results').html('<div class="alert alert-danger"><i class="fas fa-times me-2"></i>Error loading users</div>');
+                    }
+                });
+            });
+        });
+    </script>
+}

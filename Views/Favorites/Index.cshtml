@@ -1,0 +1,429 @@
+@model IEnumerable<dynamic>
+@{
+    ViewBag.Title = "My Favorites - Namma Veedu RGCET";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container py-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="page-header mb-4">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h2><i class="fas fa-heart me-2 text-danger"></i>My Favorites</h2>
+                        <p class="text-muted">Your favorite food items (@ViewBag.FavoritesCount items)</p>
+                    </div>
+                    @if (ViewBag.FavoritesCount > 0)
+                    {
+                        <div class="dropdown">
+                            <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-ellipsis-v"></i>
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="@Url.Action("OnDiscount")">
+                                    <i class="fas fa-tag me-2"></i>On Discount
+                                </a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item text-danger" href="#" onclick="clearAllFavorites()">
+                                    <i class="fas fa-trash me-2"></i>Clear All
+                                </a></li>
+                            </ul>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrEmpty(ViewBag.ErrorMessage))
+    {
+        <div class="alert alert-danger">
+            <i class="fas fa-exclamation-triangle me-2"></i>@ViewBag.ErrorMessage
+        </div>
+    }
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">
+            <i class="fas fa-check-circle me-2"></i>@TempData["SuccessMessage"]
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">
+            <i class="fas fa-exclamation-triangle me-2"></i>@TempData["ErrorMessage"]
+        </div>
+    }
+
+    <!-- Favorites on Discount Alert -->
+    @if (ViewBag.FavoritesOnDiscount != null && ((System.Collections.IEnumerable)ViewBag.FavoritesOnDiscount).Cast<object>().Any())
+    {
+        <div class="alert alert-info">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <i class="fas fa-fire me-2"></i>
+                    <strong>@(((System.Collections.IEnumerable)ViewBag.FavoritesOnDiscount).Cast<object>().Count()) of your favorites are on discount!</strong>
+                </div>
+                <a href="@Url.Action("OnDiscount")" class="btn btn-sm btn-primary">View Deals</a>
+            </div>
+        </div>
+    }
+
+    <div class="row">
+        @if (Model != null && Model.Any())
+        {
+            foreach (var favorite in Model)
+            {
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="favorite-card">
+                        <div class="favorite-image">
+                            <img src="@(favorite.FoodItem.ImageUrl ?? "/Content/images/default-food.jpg")" 
+                                 alt="@favorite.FoodItem.ItemName" class="card-img-top">
+                            
+                            <!-- Status Badges -->
+                            <div class="status-badges">
+                                @if (!favorite.IsAvailable)
+                                {
+                                    <span class="badge bg-danger">Unavailable</span>
+                                }
+                                else if (!favorite.IsInStock)
+                                {
+                                    <span class="badge bg-warning">Out of Stock</span>
+                                }
+                                else if (favorite.HasDiscount)
+                                {
+                                    <span class="badge bg-success">@favorite.FoodItem.DiscountPercentage% OFF</span>
+                                }
+                            </div>
+
+                            <!-- Favorite Button -->
+                            <button class="favorite-btn active" onclick="toggleFavorite(@favorite.FoodItemId, this)">
+                                <i class="fas fa-heart"></i>
+                            </button>
+                        </div>
+
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h5 class="card-title mb-0">@favorite.FoodItem.ItemName</h5>
+                                <span class="badge bg-light text-dark">@favorite.Category.CategoryName</span>
+                            </div>
+
+                            <p class="card-text text-muted">@favorite.FoodItem.Description</p>
+
+                            <!-- Price -->
+                            <div class="price-section mb-3">
+                                @if (favorite.HasDiscount)
+                                {
+                                    <span class="current-price">₹@favorite.DiscountedPrice</span>
+                                    <span class="original-price">₹@favorite.FoodItem.Price</span>
+                                }
+                                else
+                                {
+                                    <span class="current-price">₹@favorite.FoodItem.Price</span>
+                                }
+                            </div>
+
+                            <!-- Notes Section -->
+                            @if (!string.IsNullOrEmpty(favorite.Notes))
+                            {
+                                <div class="notes-section mb-3">
+                                    <small class="text-muted">
+                                        <i class="fas fa-sticky-note me-1"></i>
+                                        @favorite.Notes
+                                    </small>
+                                </div>
+                            }
+
+                            <!-- Added Date -->
+                            <div class="added-date mb-3">
+                                <small class="text-muted">
+                                    <i class="fas fa-calendar me-1"></i>
+                                    Added on @DateTime.Parse(favorite.AddedDate.ToString()).ToString("dd MMM yyyy")
+                                </small>
+                            </div>
+
+                            <!-- Action Buttons -->
+                            <div class="action-buttons">
+                                @if (favorite.IsAvailable && favorite.IsInStock)
+                                {
+                                    <button class="btn btn-primary btn-sm flex-fill me-2" 
+                                            onclick="addToCart(@favorite.FoodItemId)">
+                                        <i class="fas fa-cart-plus me-1"></i>Add to Cart
+                                    </button>
+                                }
+                                else
+                                {
+                                    <button class="btn btn-secondary btn-sm flex-fill me-2" disabled>
+                                        <i class="fas fa-ban me-1"></i>Unavailable
+                                    </button>
+                                }
+                                
+                                <button class="btn btn-outline-secondary btn-sm" 
+                                        onclick="editNotes(@favorite.FoodItemId, '@favorite.Notes')">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="col-12">
+                <div class="empty-favorites text-center py-5">
+                    <i class="fas fa-heart-broken fa-4x text-muted mb-3"></i>
+                    <h4>No Favorites Yet</h4>
+                    <p class="text-muted mb-4">Start adding your favorite food items to see them here!</p>
+                    <a href="@Url.Action("Menu", "Home")" class="btn btn-primary">
+                        <i class="fas fa-utensils me-2"></i>Browse Menu
+                    </a>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Edit Notes Modal -->
+<div class="modal fade" id="editNotesModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Edit Notes</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <textarea class="form-control" id="notesTextarea" rows="3" 
+                          placeholder="Add your personal notes about this item..."></textarea>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="saveNotes()">Save Notes</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.favorite-card {
+    border: none;
+    border-radius: 15px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+    overflow: hidden;
+}
+
+.favorite-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+}
+
+.favorite-image {
+    position: relative;
+    height: 200px;
+    overflow: hidden;
+}
+
+.favorite-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+}
+
+.favorite-card:hover .favorite-image img {
+    transform: scale(1.05);
+}
+
+.status-badges {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+}
+
+.favorite-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 40px;
+    height: 40px;
+    border: none;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.9);
+    color: #dc3545;
+    font-size: 1.2rem;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.favorite-btn:hover {
+    background: #dc3545;
+    color: white;
+    transform: scale(1.1);
+}
+
+.favorite-btn.active {
+    background: #dc3545;
+    color: white;
+}
+
+.price-section {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.current-price {
+    font-size: 1.25rem;
+    font-weight: bold;
+    color: #28a745;
+}
+
+.original-price {
+    font-size: 1rem;
+    color: #6c757d;
+    text-decoration: line-through;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 10px;
+}
+
+.notes-section {
+    background: #f8f9fa;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border-left: 3px solid #007bff;
+}
+
+.empty-favorites {
+    background: #f8f9fa;
+    border-radius: 15px;
+    margin: 2rem 0;
+}
+
+.page-header {
+    border-bottom: 2px solid #e9ecef;
+    padding-bottom: 1rem;
+}
+</style>
+
+<script>
+var currentEditingFoodId = null;
+
+function toggleFavorite(foodItemId, button) {
+    $.post('@Url.Action("ToggleFavorite")', { foodItemId: foodItemId })
+        .done(function(response) {
+            if (response.success) {
+                if (response.isInFavorites) {
+                    $(button).addClass('active');
+                } else {
+                    // Remove the card since it's no longer a favorite
+                    $(button).closest('.col-lg-4').fadeOut(300, function() {
+                        $(this).remove();
+                        
+                        // Check if no favorites left
+                        if ($('.favorite-card').length === 0) {
+                            location.reload();
+                        }
+                    });
+                }
+                showToast(response.message);
+                updateFavoritesCount(response.favoritesCount);
+            } else {
+                showToast(response.message, 'error');
+            }
+        })
+        .fail(function() {
+            showToast('Error updating favorites', 'error');
+        });
+}
+
+function addToCart(foodItemId) {
+    // Implement add to cart functionality
+    $.post('@Url.Action("AddToCart", "Customer")', { foodItemId: foodItemId, quantity: 1 })
+        .done(function(response) {
+            if (response.success) {
+                showToast('Added to cart!');
+                updateCartCount(response.cartCount);
+            } else {
+                showToast(response.message, 'error');
+            }
+        })
+        .fail(function() {
+            showToast('Error adding to cart', 'error');
+        });
+}
+
+function editNotes(foodItemId, currentNotes) {
+    currentEditingFoodId = foodItemId;
+    $('#notesTextarea').val(currentNotes || '');
+    $('#editNotesModal').modal('show');
+}
+
+function saveNotes() {
+    var notes = $('#notesTextarea').val();
+    
+    $.post('@Url.Action("UpdateNotes")', { 
+        foodItemId: currentEditingFoodId, 
+        notes: notes 
+    })
+    .done(function(response) {
+        if (response.success) {
+            $('#editNotesModal').modal('hide');
+            showToast('Notes updated successfully');
+            // Optionally refresh the page or update the notes display
+            location.reload();
+        } else {
+            showToast(response.message, 'error');
+        }
+    })
+    .fail(function() {
+        showToast('Error updating notes', 'error');
+    });
+}
+
+function clearAllFavorites() {
+    if (confirm('Are you sure you want to clear all favorites? This action cannot be undone.')) {
+        var form = $('<form method="post" action="@Url.Action("ClearAll")"></form>');
+        form.append('@Html.AntiForgeryToken()');
+        $('body').append(form);
+        form.submit();
+    }
+}
+
+function updateFavoritesCount(count) {
+    // Update favorites count in navigation if exists
+    $('#favoritesCount').text(count);
+}
+
+function updateCartCount(count) {
+    // Update cart count in navigation if exists
+    $('#cartCount').text(count);
+}
+
+function showToast(message, type = 'success') {
+    var bgClass = type === 'error' ? 'bg-danger' : 'bg-success';
+    var toast = $(`<div class="toast-notification ${bgClass}">${message}</div>`);
+    $('body').append(toast);
+    toast.fadeIn().delay(3000).fadeOut(function() {
+        $(this).remove();
+    });
+}
+</script>
+
+<style>
+.toast-notification {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    color: white;
+    padding: 12px 20px;
+    border-radius: 5px;
+    z-index: 9999;
+    display: none;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+</style>

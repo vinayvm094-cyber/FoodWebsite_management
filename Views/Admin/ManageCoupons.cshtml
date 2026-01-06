@@ -1,0 +1,263 @@
+@model IEnumerable<NammaVeeduRGCET.Models.Coupon>
+@{
+    ViewBag.Title = "Manage Coupons - Admin Panel";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="page-header mb-4">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h2><i class="fas fa-tags me-2"></i>Manage Coupons</h2>
+                        <p class="text-muted">Create, edit, and manage discount coupons</p>
+                    </div>
+                    <div>
+                        @Html.ActionLink("Create New Coupon", "CreateCoupon", "Admin", null, new { @class = "btn btn-primary" })
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrEmpty(ViewBag.ErrorMessage))
+    {
+        <div class="alert alert-danger">
+            <i class="fas fa-exclamation-triangle me-2"></i>@ViewBag.ErrorMessage
+            @if (ViewBag.ErrorMessage.ToString().Contains("FOREIGN KEY constraint") || ViewBag.ErrorMessage.ToString().Contains("Database initialization error"))
+            {
+                <hr>
+                <p class="mb-2"><strong>Database Schema Issue Detected:</strong></p>
+                <p class="mb-2">This error is related to database table structure. Click the button below to fix it:</p>
+                <button type="button" class="btn btn-warning btn-sm" onclick="fixDatabase()">
+                    <i class="fas fa-wrench me-1"></i>Fix Database Schema
+                </button>
+                <div id="dbFixResult" class="mt-2"></div>
+            }
+        </div>
+    }
+
+    @if (!string.IsNullOrEmpty(ViewBag.SuccessMessage))
+    {
+        <div class="alert alert-success">
+            <i class="fas fa-check-circle me-2"></i>@ViewBag.SuccessMessage
+        </div>
+    }
+
+    @Html.AntiForgeryToken()
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">All Coupons</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model != null && Model.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-striped table-hover">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>Code</th>
+                                        <th>Name</th>
+                                        <th>Type</th>
+                                        <th>Value</th>
+                                        <th>Min Order</th>
+                                        <th>Valid From</th>
+                                        <th>Valid Until</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var coupon in Model)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <code class="bg-light p-1 rounded">@coupon.CouponCode</code>
+                                            </td>
+                                            <td>@coupon.CouponName</td>
+                                            <td>
+                                                @if (coupon.DiscountType == "Percentage")
+                                                {
+                                                    <span class="badge bg-info">Percentage</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-success">Fixed Amount</span>
+                                                }
+                                            </td>
+                                            <td>
+                                                @if (coupon.DiscountType == "Percentage")
+                                                {
+                                                    <span>@coupon.DiscountValue%</span>
+                                                }
+                                                else
+                                                {
+                                                    <span>₹@coupon.DiscountValue</span>
+                                                }
+                                            </td>
+                                            <td>₹@coupon.MinimumOrderAmount</td>
+                                            <td>@coupon.ValidFrom.ToString("dd/MM/yyyy")</td>
+                                            <td>@coupon.ValidUntil.ToString("dd/MM/yyyy")</td>
+                                            <td>
+                                                @if (coupon.IsActive && coupon.ValidUntil >= DateTime.Now)
+                                                {
+                                                    <span class="badge bg-success">Active</span>
+                                                }
+                                                else if (!coupon.IsActive)
+                                                {
+                                                    <span class="badge bg-secondary">Inactive</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-danger">Expired</span>
+                                                }
+                                            </td>
+                                            <td>
+                                                <div class="btn-group" role="group">
+                                                    @if (coupon.IsActive)
+                                                    {
+                                                        <button class="btn btn-sm btn-warning" onclick="toggleCouponStatus(@coupon.CouponId, false)" title="Deactivate">
+                                                            <i class="fas fa-pause"></i>
+                                                        </button>
+                                                    }
+                                                    else
+                                                    {
+                                                        <button class="btn btn-sm btn-success" onclick="toggleCouponStatus(@coupon.CouponId, true)" title="Activate">
+                                                            <i class="fas fa-play"></i>
+                                                        </button>
+                                                    }
+                                                    <button class="btn btn-sm btn-info" onclick="viewCouponDetails(@coupon.CouponId)" title="View Details">
+                                                        <i class="fas fa-eye"></i>
+                                                    </button>
+                                                    <button class="btn btn-sm btn-primary" onclick="editCoupon(@coupon.CouponId)" title="Edit">
+                                                        <i class="fas fa-edit"></i>
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center py-5">
+                            <i class="fas fa-tags fa-4x text-muted mb-3"></i>
+                            <h4>No Coupons Found</h4>
+                            <p class="text-muted">Create your first coupon to get started!</p>
+                            @Html.ActionLink("Create Coupon", "CreateCoupon", "Admin", null, new { @class = "btn btn-primary" })
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Coupon Analytics -->
+    <div class="row mt-4">
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-tags fa-2x text-primary mb-2"></i>
+                    <h5 class="card-title">Total Coupons</h5>
+                    <h3 class="text-primary">@(Model?.Count() ?? 0)</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-check-circle fa-2x text-success mb-2"></i>
+                    <h5 class="card-title">Active Coupons</h5>
+                    <h3 class="text-success">@(Model?.Count(c => c.IsActive && c.ValidUntil >= DateTime.Now) ?? 0)</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-clock fa-2x text-warning mb-2"></i>
+                    <h5 class="card-title">Expiring Soon</h5>
+                    <h3 class="text-warning">@(Model?.Count(c => c.IsActive && c.ValidUntil <= DateTime.Now.AddDays(7) && c.ValidUntil >= DateTime.Now) ?? 0)</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-times-circle fa-2x text-danger mb-2"></i>
+                    <h5 class="card-title">Expired</h5>
+                    <h3 class="text-danger">@(Model?.Count(c => c.ValidUntil < DateTime.Now) ?? 0)</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function toggleCouponStatus(couponId, isActive) {
+    if (confirm('Are you sure you want to ' + (isActive ? 'activate' : 'deactivate') + ' this coupon?')) {
+        $.ajax({
+            url: '@Url.Action("UpdateCouponStatus", "Coupon")',
+            type: 'POST',
+            data: {
+                couponId: couponId,
+                isActive: isActive
+            },
+            success: function(response) {
+                if (response.success) {
+                    location.reload();
+                } else {
+                    alert('Error: ' + response.message);
+                }
+            },
+            error: function() {
+                alert('An error occurred while updating coupon status.');
+            }
+        });
+    }
+}
+
+function viewCouponDetails(couponId) {
+    // TODO: Implement coupon details modal or page
+    alert('Coupon details feature will be implemented soon!');
+}
+
+function editCoupon(couponId) {
+    // TODO: Implement edit coupon functionality
+    alert('Edit coupon feature will be implemented soon!');
+}
+
+// Fix database schema issues
+function fixDatabase() {
+    if (confirm('This will recreate the database with correct schema. This may take a moment. Continue?')) {
+        $('#dbFixResult').html('<small class="text-info"><i class="fas fa-spinner fa-spin me-1"></i>Fixing database schema...</small>');
+
+        $.ajax({
+            url: '@Url.Action("RecreateDatabase", "Admin")',
+            type: 'POST',
+            data: {
+                __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+            },
+            success: function(response) {
+                if (response.success) {
+                    $('#dbFixResult').html('<small class="text-success"><i class="fas fa-check me-1"></i>' + response.message + '</small>');
+                    setTimeout(function() {
+                        location.reload();
+                    }, 2000);
+                } else {
+                    $('#dbFixResult').html('<small class="text-danger"><i class="fas fa-times me-1"></i>' + response.message + '</small>');
+                }
+            },
+            error: function() {
+                $('#dbFixResult').html('<small class="text-danger"><i class="fas fa-times me-1"></i>Database fix failed - connection error</small>');
+            }
+        });
+    }
+}
+</script>

@@ -1,0 +1,52 @@
+@{
+    ViewBag.Title = "Access Denied";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-exclamation-triangle me-2"></i>Access Denied
+                    </h4>
+                </div>
+                <div class="card-body text-center">
+                    <div class="mb-4">
+                        <i class="fas fa-lock fa-5x text-danger mb-3"></i>
+                        <h2 class="text-danger">403 - Forbidden</h2>
+                    </div>
+                    
+                    <p class="lead">@ViewBag.Message</p>
+                    <p class="text-muted">You don't have the necessary permissions to access this resource.</p>
+                    
+                    <div class="mt-4">
+                        <a href="@Url.Action("Index", "Home")" class="btn btn-primary me-2">
+                            <i class="fas fa-home me-2"></i>Go Home
+                        </a>
+                        
+                        @if (Session["UserId"] != null)
+                        {
+                            <a href="@Url.Action("Logout", "Account")" class="btn btn-outline-secondary">
+                                <i class="fas fa-sign-out-alt me-2"></i>Logout
+                            </a>
+                        }
+                        else
+                        {
+                            <a href="@Url.Action("Login", "Account")" class="btn btn-outline-primary">
+                                <i class="fas fa-sign-in-alt me-2"></i>Login
+                            </a>
+                        }
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-4 text-center">
+                <small class="text-muted">
+                    If you believe this is an error, please contact the administrator.
+                </small>
+            </div>
+        </div>
+    </div>
+</div>

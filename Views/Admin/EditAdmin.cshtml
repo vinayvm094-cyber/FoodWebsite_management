@@ -1,0 +1,269 @@
+@model NammaVeeduRGCET.Models.User
+@{
+    ViewBag.Title = "Edit Admin";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="text-primary mb-1">
+                <i class="fas fa-user-edit me-2"></i>Edit Admin Account
+            </h2>
+            <p class="text-muted mb-0">Update administrator account information</p>
+        </div>
+        <div>
+            @Html.ActionLink("Back to Admins", "ManageAdmins", "Admin", null, new { @class = "btn btn-outline-secondary" })
+        </div>
+    </div>
+
+    <!-- Edit Form -->
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Admin Account Information</h5>
+                </div>
+                <div class="card-body">
+                    @using (Html.BeginForm("EditAdmin", "Admin", FormMethod.Post, new { @class = "needs-validation", novalidate = "novalidate" }))
+                    {
+                        @Html.AntiForgeryToken()
+                        @Html.HiddenFor(m => m.UserId)
+                        @Html.HiddenFor(m => m.CreatedDate)
+                        @Html.HiddenFor(m => m.Role)
+                        
+                        if (!ViewData.ModelState.IsValid)
+                        {
+                            <div class="alert alert-danger">
+                                @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+                            </div>
+                        }
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    @Html.LabelFor(m => m.FirstName, new { @class = "form-label" })
+                                    @Html.TextBoxFor(m => m.FirstName, new { @class = "form-control", placeholder = "Enter first name", required = "required" })
+                                    @Html.ValidationMessageFor(m => m.FirstName, "", new { @class = "text-danger" })
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    @Html.LabelFor(m => m.LastName, new { @class = "form-label" })
+                                    @Html.TextBoxFor(m => m.LastName, new { @class = "form-control", placeholder = "Enter last name", required = "required" })
+                                    @Html.ValidationMessageFor(m => m.LastName, "", new { @class = "text-danger" })
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            @Html.LabelFor(m => m.Email, new { @class = "form-label" })
+                            @Html.TextBoxFor(m => m.Email, new { @class = "form-control", placeholder = "Enter email address", type = "email", required = "required" })
+                            @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger" })
+                        </div>
+
+                        <div class="mb-3">
+                            @Html.LabelFor(m => m.PhoneNumber, new { @class = "form-label" })
+                            @Html.TextBoxFor(m => m.PhoneNumber, new { @class = "form-control", placeholder = "Enter phone number" })
+                            @Html.ValidationMessageFor(m => m.PhoneNumber, "", new { @class = "text-danger" })
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="form-check form-switch">
+                                @Html.CheckBoxFor(m => m.IsActive, new { @class = "form-check-input" })
+                                @Html.LabelFor(m => m.IsActive, "Active Account", new { @class = "form-check-label" })
+                                <small class="form-text text-muted d-block">Active accounts can login to the admin panel</small>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-2"></i>Update Admin Account
+                            </button>
+                            @Html.ActionLink("Cancel", "ManageAdmins", "Admin", null, new { @class = "btn btn-outline-secondary" })
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Password Reset Section -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-key me-2"></i>Password Management
+                    </h5>
+                </div>
+                <div class="card-body">
+                    @using (Html.BeginForm("ResetAdminPassword", "Admin", FormMethod.Post, new { @class = "row g-3" }))
+                    {
+                        @Html.AntiForgeryToken()
+                        @Html.Hidden("id", Model.UserId)
+                        
+                        <div class="col-md-5">
+                            <label class="form-label">New Password</label>
+                            <input type="password" name="newPassword" class="form-control" placeholder="Enter new password" required minlength="6">
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label">Confirm Password</label>
+                            <input type="password" name="confirmPassword" class="form-control" placeholder="Confirm new password" required minlength="6">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">&nbsp;</label>
+                            <button type="submit" class="btn btn-warning w-100" onclick="return confirm('Are you sure you want to reset this admin\'s password?')">
+                                <i class="fas fa-key me-1"></i>Reset
+                            </button>
+                        </div>
+                    }
+                    <small class="form-text text-muted">Use this to reset the admin's password if they have forgotten it.</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0">
+                        <i class="fas fa-info-circle me-2"></i>Account Details
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <table class="table table-sm">
+                        <tr>
+                            <td><strong>Admin ID:</strong></td>
+                            <td>@Model.UserId</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Account Type:</strong></td>
+                            <td>
+                                <span class="badge bg-primary">@Model.Role</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>Created Date:</strong></td>
+                            <td>@Model.CreatedDate.ToString("MMM dd, yyyy")</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Last Login:</strong></td>
+                            <td>
+                                @if (Model.LastLogin.HasValue)
+                                {
+                                    @Model.LastLogin.Value.ToString("MMM dd, yyyy HH:mm")
+                                }
+                                else
+                                {
+                                    <span class="text-muted">Never</span>
+                                }
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>Status:</strong></td>
+                            <td>
+                                @if (Model.IsActive && !Model.IsBlocked)
+                                {
+                                    <span class="badge bg-success">Active</span>
+                                }
+                                else if (Model.IsBlocked)
+                                {
+                                    <span class="badge bg-danger">Blocked</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">Inactive</span>
+                                }
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h6 class="mb-0">
+                        <i class="fas fa-exclamation-triangle me-2"></i>Important Notes
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled mb-0">
+                        <li class="mb-2">
+                            <i class="fas fa-info-circle text-info me-2"></i>
+                            Password changes require admin confirmation
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-shield-alt text-warning me-2"></i>
+                            Inactive accounts cannot access admin panel
+                        </li>
+                        <li class="mb-0">
+                            <i class="fas fa-user-times text-danger me-2"></i>
+                            Cannot delete your own admin account
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            @if (Model.UserId != ViewBag.CurrentUserId)
+            {
+                <div class="card mt-3 border-danger">
+                    <div class="card-header bg-danger text-white">
+                        <h6 class="mb-0">
+                            <i class="fas fa-trash me-2"></i>Danger Zone
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <p class="text-muted mb-3">Permanently delete this admin account. This action cannot be undone.</p>
+                        <button class="btn btn-danger w-100" onclick="deleteAdmin(@Model.UserId, '@Model.FirstName @Model.LastName')">
+                            <i class="fas fa-trash me-2"></i>Delete Admin Account
+                        </button>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        // Password confirmation validation
+        document.addEventListener('DOMContentLoaded', function() {
+            var newPassword = document.querySelector('input[name="newPassword"]');
+            var confirmPassword = document.querySelector('input[name="confirmPassword"]');
+            
+            if (newPassword && confirmPassword) {
+                function validatePassword() {
+                    if (newPassword.value !== confirmPassword.value) {
+                        confirmPassword.setCustomValidity("Passwords don't match");
+                    } else {
+                        confirmPassword.setCustomValidity('');
+                    }
+                }
+                
+                newPassword.addEventListener('change', validatePassword);
+                confirmPassword.addEventListener('keyup', validatePassword);
+            }
+        });
+
+        function deleteAdmin(adminId, adminName) {
+            if (confirm('Are you sure you want to delete the admin account for "' + adminName + '"?\n\nThis action cannot be undone and will permanently remove their access to the admin panel.')) {
+                // Create a form and submit it
+                var form = document.createElement('form');
+                form.method = 'POST';
+                form.action = '@Url.Action("DeleteAdmin", "Admin")';
+                
+                var input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'id';
+                input.value = adminId;
+                form.appendChild(input);
+                
+                var token = document.createElement('input');
+                token.type = 'hidden';
+                token.name = '__RequestVerificationToken';
+                token.value = $('input[name="__RequestVerificationToken"]').val();
+                form.appendChild(token);
+                
+                document.body.appendChild(form);
+                form.submit();
+            }
+        }
+    </script>
+}

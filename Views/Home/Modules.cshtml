@@ -1,0 +1,263 @@
+@{
+    ViewBag.Title = "All Modules - Namma Veedu RGCET";
+}
+
+<div class="container py-5">
+    <div class="row">
+        <div class="col-12">
+            <div class="text-center mb-5">
+                <h1 class="display-4">🚀 All Available Modules</h1>
+                <p class="lead text-muted">Explore all the features and modules available in our food delivery system</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Customer Modules -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <h2 class="mb-4"><i class="fas fa-user text-primary me-2"></i>Customer Modules</h2>
+        </div>
+        
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="card module-card h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-utensils fa-3x text-primary mb-3"></i>
+                    <h5 class="card-title">Food Menu & Ordering</h5>
+                    <p class="card-text">Browse delicious food items, add to cart, and place orders</p>
+                    <a href="@Url.Action("Menu", "Home")" class="btn btn-primary">Browse Menu</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="card module-card h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-wallet fa-3x text-success mb-3"></i>
+                    <h5 class="card-title">Digital Wallet</h5>
+                    <p class="card-text">Manage your wallet balance, add money, and view transaction history</p>
+                    @if (ViewBag.IsUserLoggedIn == true && ViewBag.IsCustomer == true)
+                    {
+                        <a href="@Url.Action("Index", "Wallet")" class="btn btn-success">My Wallet</a>
+                    }
+                    else
+                    {
+                        <a href="@Url.Action("Login", "Account")" class="btn btn-outline-success">Login to Access</a>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="card module-card h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-shipping-fast fa-3x text-info mb-3"></i>
+                    <h5 class="card-title">Order Tracking</h5>
+                    <p class="card-text">Track your orders in real-time from preparation to delivery</p>
+                    <a href="@Url.Action("TrackOrder", "OrderTracking")" class="btn btn-info">Track Order</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="card module-card h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-users fa-3x text-warning mb-3"></i>
+                    <h5 class="card-title">Referral System</h5>
+                    <p class="card-text">Refer friends and earn rewards for every successful referral</p>
+                    @if (ViewBag.IsUserLoggedIn == true && ViewBag.IsCustomer == true)
+                    {
+                        <a href="@Url.Action("Index", "Referral")" class="btn btn-warning">Refer & Earn</a>
+                    }
+                    else
+                    {
+                        <a href="@Url.Action("Login", "Account")" class="btn btn-outline-warning">Login to Access</a>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="card module-card h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-ticket-alt fa-3x text-danger mb-3"></i>
+                    <h5 class="card-title">Coupons & Discounts</h5>
+                    <p class="card-text">Browse available coupons and save money on your orders</p>
+                    @if (ViewBag.IsUserLoggedIn == true && ViewBag.IsCustomer == true)
+                    {
+                        <a href="@Url.Action("Index", "Coupon")" class="btn btn-danger">View Coupons</a>
+                    }
+                    else
+                    {
+                        <a href="@Url.Action("Login", "Account")" class="btn btn-outline-danger">Login to Access</a>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="card module-card h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-heart fa-3x text-pink mb-3"></i>
+                    <h5 class="card-title">Favorites</h5>
+                    <p class="card-text">Save your favorite food items for quick ordering</p>
+                    @if (ViewBag.IsUserLoggedIn == true && ViewBag.IsCustomer == true)
+                    {
+                        <a href="@Url.Action("Index", "Favorites")" class="btn btn-pink">My Favorites</a>
+                    }
+                    else
+                    {
+                        <a href="@Url.Action("Login", "Account")" class="btn btn-outline-secondary">Login to Access</a>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="card module-card h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-bell fa-3x text-secondary mb-3"></i>
+                    <h5 class="card-title">Notifications</h5>
+                    <p class="card-text">Stay updated with order status and promotional offers</p>
+                    @if (ViewBag.IsUserLoggedIn == true && ViewBag.IsCustomer == true)
+                    {
+                        <a href="@Url.Action("Index", "Notification")" class="btn btn-secondary">View Notifications</a>
+                    }
+                    else
+                    {
+                        <a href="@Url.Action("Login", "Account")" class="btn btn-outline-secondary">Login to Access</a>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="card module-card h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-user-circle fa-3x text-dark mb-3"></i>
+                    <h5 class="card-title">Profile Management</h5>
+                    <p class="card-text">Manage your account details, addresses, and preferences</p>
+                    @if (ViewBag.IsUserLoggedIn == true)
+                    {
+                        <a href="@Url.Action("Profile", "Account")" class="btn btn-dark">My Profile</a>
+                    }
+                    else
+                    {
+                        <a href="@Url.Action("Login", "Account")" class="btn btn-outline-dark">Login to Access</a>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Modules -->
+    @if (ViewBag.IsAdmin == true)
+    {
+        <div class="row mb-5">
+            <div class="col-12">
+                <h2 class="mb-4"><i class="fas fa-user-shield text-danger me-2"></i>Admin Modules</h2>
+            </div>
+            
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card module-card h-100">
+                    <div class="card-body text-center">
+                        <i class="fas fa-tachometer-alt fa-3x text-primary mb-3"></i>
+                        <h5 class="card-title">Admin Dashboard</h5>
+                        <p class="card-text">Overview of orders, sales, and business analytics</p>
+                        <a href="@Url.Action("Dashboard", "Admin")" class="btn btn-primary">Admin Dashboard</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card module-card h-100">
+                    <div class="card-body text-center">
+                        <i class="fas fa-clipboard-list fa-3x text-success mb-3"></i>
+                        <h5 class="card-title">Activity Logs</h5>
+                        <p class="card-text">Monitor all admin activities and system changes</p>
+                        <a href="@Url.Action("Index", "AdminActivityLog")" class="btn btn-success">View Logs</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card module-card h-100">
+                    <div class="card-body text-center">
+                        <i class="fas fa-palette fa-3x text-info mb-3"></i>
+                        <h5 class="card-title">Theme Customizer</h5>
+                        <p class="card-text">Customize website appearance and branding</p>
+                        <a href="@Url.Action("Index", "ThemeCustomizer")" class="btn btn-info">Customize Theme</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card module-card h-100">
+                    <div class="card-body text-center">
+                        <i class="fas fa-tags fa-3x text-warning mb-3"></i>
+                        <h5 class="card-title">Coupon Management</h5>
+                        <p class="card-text">Create and manage discount coupons and promotions</p>
+                        <a href="@Url.Action("ManageCoupons", "Admin")" class="btn btn-warning">Manage Coupons</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- General Modules -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <h2 class="mb-4"><i class="fas fa-globe text-info me-2"></i>General Modules</h2>
+        </div>
+        
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="card module-card h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-database fa-3x text-secondary mb-3"></i>
+                    <h5 class="card-title">Database Status</h5>
+                    <p class="card-text">Check database connectivity and system health</p>
+                    <a href="@Url.Action("DatabaseStatus", "Home")" class="btn btn-secondary">Check Status</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="card module-card h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-search fa-3x text-dark mb-3"></i>
+                    <h5 class="card-title">Search System</h5>
+                    <p class="card-text">Advanced search functionality for food items</p>
+                    <a href="@Url.Action("Search", "Home")" class="btn btn-dark">Search Food</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.module-card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    border: none;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.module-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+}
+
+.btn-pink {
+    background-color: #e91e63;
+    border-color: #e91e63;
+    color: white;
+}
+
+.btn-pink:hover {
+    background-color: #c2185b;
+    border-color: #c2185b;
+    color: white;
+}
+
+.text-pink {
+    color: #e91e63 !important;
+}
+</style>
